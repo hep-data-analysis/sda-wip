@@ -1,14 +1,16 @@
 # Lab 4 — Speaker Script
 
-*Companion of lab4.md (21 slides) and lab4_tmva.md (Talk C).*
+*Companion of lab4.md (22 slides) and lab4_cls.md (Talk B, 5 slides).*
 
 ## Notes for today
 
 *How to use the scripts, survival phrases and pronunciation help: see `how-to-use-and-pronunciation-private.md`.*
 
-- Oggi: HistFactory (Talk A, B e hands-on A, B), poi **Talk C + demo guidata TMVA** e **20 minuti di lab aperto**.
-- Consegna: nel Lab 4 si consegnano **entrambi** i notebook (A e B) su Virtuale. In totale: 2 su 3 nei Lab 1–3, più A e B del Lab 4.
-- Prima del lab: prova che la demo TMVA giri (serve ROOT con TMVA, e il compilatore per gli esempi del ROOT Team); controlla che il tuo portatile mostri un notebook da Codespaces.
+- Oggi: modello binnato da istogrammi (Talk A, hands-on A1 e A2), poi Talk B (CLs), poi **lab aperto**. L'Ex B (CMS, regione di controllo) è **opzionale**.
+- Consegna: nel Lab 4 si consegna **A1** su Virtuale. A2 e B sono facoltativi. In totale: 2 su 3 nei Lab 1–3, più A1.
+- Il ROOT Team course (`Vary`, `physics.h`) e TMVA sono in `course/optional/`: citali, non li fai.
+- Prima del lab: esegui `ex_A1` e `ex_A2` dall'inizio nel Codespace. Punti delicati: `HistoSys` con istogrammi in memoria, nomi `alpha_*`, scan CLs (`SetFixedScan`), convergenza di A2 (`dm2` ha più minimi). Annota i numeri che vedi: nello script sono segnati "to verify".
+- Aggiungi in `how-to-use-and-pronunciation-private.md`, parole del Lab 4: Barlow = BAR-low, Beeston = BEE-stun, Conway = CON-way, snapshot = SNAP-shot, oscillation = oss-i-LAY-shun.
 
 ## New phrases for today
 
@@ -16,285 +18,252 @@
 | --- | --- | --- |
 | Run | Please run the notebook from the top. | Eseguite il notebook dall'inizio |
 | Compare | Compare your number with the check cell. | Confrontate col numero della cella check |
-| Cut | Which cut would you choose, and why? | Quale taglio scegliereste? |
-| Move | Change the yields. Does the optimal cut move? | Cambiate le rese: il taglio ottimale si sposta? |
-| Upload | Please upload both notebooks on Virtuale. | Caricate i due notebook su Virtuale |
+| Read | Please read the first error line. | Leggete la prima riga dell'errore |
+| Change | Change one thing, and run it again. | Cambiate una cosa e rieseguite |
+| Why | Why do you think this happens? | Perché secondo voi succede? |
+| Upload | Please upload notebook A1 on Virtuale. | Caricate il notebook A1 su Virtuale |
 | Feedback | Please fill the short form before you leave. | Compilate il modulo prima di uscire |
 
 ---
 
 ## 0:00 — Recap and solutions of Lab 3 (slides 1–5, 20 min)
 
-**SAY (slide 1):** Good morning, and welcome to the last lab. This is Lab 4: HistFactory, and event selection. Today we have three parts. In the first two hours, we build a binned model with HistFactory, and we use RDataFrame. Then, a short talk and a demo on TMVA, to select events. At the end, an open lab, to finish your notebooks. \[PAUSE\] Today you submit both notebooks, A and B.
+**SAY (slide 1):** Good morning, and welcome to the last lab. This is Lab 4: binned models with HistFactory, and the upper limit. In Lab 3 we wrote systematic uncertainties as constraints, and we used RooStats. Today we ask: where do the shapes come from in a real analysis? \[PAUSE\] In the first part, we build a model from histograms. Then a short talk on the upper limit. At the end, an open lab to finish your notebooks. Today you submit notebook A1.
 
-*IT: ultimo lab; HistFactory, poi TMVA (demo), poi lab aperto; oggi si consegnano A e B.*
+*IT: ultimo lab; modelli binnati da istogrammi, limite superiore, lab aperto; si consegna A1.*
 
 **\[DO\] slide 2 — Recap**
 
-**SAY:** Three short questions. Please answer in pairs. One: constraint term, or auxiliary measurement. Which one do you use, and when? Two: one source of systematic uncertainty moves three channels. How many nuisance parameters do you need? Three: which tool for a discovery, which for an upper limit?
+**SAY:** Three short questions. Please answer in pairs, for two minutes. One: constraint term, or auxiliary measurement. Which one do you use, and when? Two: one source of systematic uncertainty moves three channels. How many nuisance parameters do you need? Three: which tool for a discovery, which for an upper limit?
 
 **Expected answers:**
 
 1. Measurement if you have the control data; constraint if you only have its result.
 2. One: a fully correlated source needs one nuisance parameter. In general, the rank of the covariance matrix.
-3. Discovery: hypothesis test, q zero. Upper limit: CLs with the hypothesis test inverter.
+3. Discovery: p-value of the background-only hypothesis. Upper limit: CLs, with the HypoTestInverter.
 
 **\[DO\] slide 3 — Recap: answers (3 min)**
 
-**SAY:** Here are the answers. One: the auxiliary measurement when you have the control data, the constraint term when you only have its result. Two: one nuisance parameter if the source is fully correlated across the channels. In general, the rank of the covariance matrix. Three: a discovery is the p-value of the background-only hypothesis, an upper limit is CL s, with the HypoTestInverter.
+**SAY:** Here are the answers. \[PAUSE\] One: the auxiliary measurement when you have the control data, the constraint term when you only have its result. Two: one nuisance parameter if the source is fully correlated across the channels. In general, the rank of the covariance matrix. Three: a discovery is the p-value of the background-only hypothesis, an upper limit is CLs. **Today we build the model for these statements from histograms, and we compute the limit.**
 
 *IT: risposte sulla stessa slide: misura ausiliaria vs vincolo; un nuisance se la fonte è totalmente correlata (in generale il rango); scoperta = p-value, limite = CLs.*
 
 **\[DO\] slide 4 — Solutions of Lab 3 (15 min)**
 
-**SAY:** Now the solutions of Lab 3. I show the cells that were the hardest for you, the ones you named in the recap. \[PAUSE\] Open the solution notebooks, run them from the top, and go to the key cells. One minute of explanation and one question for each.
+**SAY:** Now the solutions of Lab 3. I show the cells that were the hardest for you. \[PAUSE\] Open the solution notebooks, run them from the top, and go to the key cells. One minute of explanation and one question for each.
 
 *IT: 15 minuti: soluzioni del Lab 3, solo le celle più difficili. Una domanda per ciascuno.*
 
 - **Exercise A (4 min).** A1: the two model builders, constraint and auxiliary measurement. A2: the significance. **Ask:** with a poor control region, what happens to the significance? **Expected:** it decreases, because the uncertainty on the background grows.
 - **Exercise B (5 min).** B1: the workspace and the ModelConfig. B3: the significance of the background-only hypothesis. **Ask:** what is in a ModelConfig? **Expected:** the parameters of interest, the nuisance parameters, the observables, and the global observables.
-- **Exercise C (6 min).** OPERA: C1 covariance and diagonalisation, C3 the scan of the correlation. **Ask:** how many nuisance parameters after the diagonalisation? **Expected:** the rank of the covariance matrix.
+- **Exercise C (6 min).** Two channels: C1 covariance and diagonalisation, C3 the scan of the correlation. **Ask:** how many nuisance parameters for rho equal to one? **Expected:** one, the rank of the covariance matrix.
 - If a student asks for another cell, show it. The solutions are in the solutions branch, from today.
 
 **\[DO\] slide 5 — Schedule**
 
-**SAY:** This is our plan. Two talks and two hands-on parts on HistFactory. **Before hands-on B, we write the first step together, live, for five minutes.** At half past eleven, a third talk, on TMVA, and a guided demo. At twenty-five past twelve, the open lab: you finish the notebooks, and you ask me everything. At a quarter to one, the wrap-up and the feedback form.
+**SAY:** This is our plan. Talk A, then hands-on A1 in two parts, with a short talk on the upper limit in the middle. **Before hands-on A1, we write the first lines together, live, for five minutes.** Then A2, and an open lab. Exercise B, with the CMS data, is for those who want more. At a quarter to one, the wrap-up and the feedback form.
 
 ---
 
-## 0:20 — Talk A: From histograms to a likelihood (slides 6–10, 20 min)
+## 0:20 — Talk A: Why HistFactory (slides 6–11, 15 min)
 
-**\[DO\] slide 7 — The binned model**
+*Time-box: 15 minutes, plus the 5-minute live coding. No slide is removed: if you are late, say the bold line of each slide and come back to the rest at the end of the hands-on.*
 
-**SAY:** We start from a histogram. We have bins. In each bin, the observed number of events, n b, is a Poisson variable. The expected number, nu b, depends on the parameters. The likelihood is the product over all bins, times the constraint terms. \[PAUSE\] The expected number is a sum over samples. Each sample is a template histogram, multiplied by modifiers. A modifier says how a parameter changes the template. **This is the extended marked Poisson model of Lab 1: the shape is a histogram, and the nuisance parameters are the modifiers.** HistFactory is the recipe that builds this likelihood from histograms.
+**\[DO\] slide 7 — Why HistFactory**
 
-*IT: verosimiglianza binnata = prodotto di Poisson per bin × vincoli; ν = template × modificatori.*
+**SAY:** This is the full model of Lab 3. A Poisson for the number of events. The product, over the events, of the density of the marks. And the constraints. \[PAUSE\] **To write it, we need the density f, and the expected number nu, in closed form.** In a real analysis, we do not have them. The shape comes from a complex Monte Carlo simulation. We have no formula: only histograms. \[PAUSE\] Shape and normalisation change with the parameters. Every systematic has its own constraint. And one source moves several samples and several channels together. And one more thing: the simulation has a finite number of events, so the histogram itself is uncertain. \[PAUSE\] **HistFactory is the standard recipe that writes this likelihood from histograms.** The reference is the note CERN-OPEN-2012-016, on the slide. The same model exists in Python, in the package pyhf.
 
-**\[DO\] slide 8 — Building blocks**
+*IT: modello completo del Lab 3 richiede f e ν in forma chiusa; nella realtà solo istogrammi da MC, forma e normalizzazione dipendono dai parametri, sistematiche correlate, statistica finita del MC. HistFactory = ricetta standard (CERN-OPEN-2012-016); pyhf = stesso modello in Python.*
 
-**SAY:** Four levels. The measurement: the whole analysis. The channel: a subset of the data defined by a selection, with its own data, for example a signal region and a control region. You know it from Lab 1. The sample: one physics process, with a template. It is the component of Lab 1: same object, new name. And the modifiers. \[PAUSE\] The output is a workspace with a ModelConfig. **It is exactly the same object that you used in Lab 3.** So everything you know from RooStats works now.
+**Ask the class:** Where can you have an analytic shape, and where not? **Possible answer:** a mass peak with a Gaussian, yes. A kinematic distribution after many selections, no.
 
-*IT: Measurement > Channel > Sample > modifiers. Output = workspace + ModelConfig.*
+**\[DO\] slide 8 — From the full model to the binned model**
 
-**\[DO\] slide 9 — Modifiers**
+**SAY:** Look at the table. Left, the full model. Right, the binned model. \[PAUSE\] Events and marks become bins of a histogram. The Poisson for n, times the product of the densities, becomes a product of Poisson terms, one for each bin and each channel. The components of Lab 1 become samples: the expected number in a bin is the sum over samples. The analytic shape f k becomes a template histogram. \[PAUSE\] The parameters split in three kinds. Free parameters, called phi. Constrained parameters, called alpha, with a Gaussian. And the gamma, for the finite statistics of the simulation, with a Poisson. \[PAUSE\] **Look at the formula: each sample in each bin is the template, times a product of factors. One factor for each kind of parameter.** Same structure as before, new names.
 
-**SAY:** Look at the table. Four modifiers. NormFactor: a free scale factor, without constraint. We use it for the signal strength mu. And also for a background that is normalised by a control region. OverallSys: scales the sample by one plus or minus epsilon, with a Gaussian constraint. For luminosity, for example. HistoSys: two histograms, up and down. The shape morphs between them. For energy scale. StatError: one nuisance parameter for each bin, for the finite statistics of the simulation. \[PAUSE\] **A NormFactor with the same name in two channels is shared. It is a control-region measurement. The same idea as the on/off problem, with histograms.**
+*IT: tabella di corrispondenza: eventi → bin; Poisson×prodotto → prodotto di Poisson per bin e canale; componenti → sample; f_k analitica → template; θ → φ liberi, α vincolati (Gauss), γ (Poisson). ν_scb = γ φ η σ(α): un fattore per ogni tipo di parametro.*
 
-*IT: 4 modificatori; NormFactor condiviso tra canali = regione di controllo.*
+**\[DO\] slide 9 — Reading nu: the modifiers**
 
-**\[DO\] slide 10 — Same likelihood, different file format**
+**SAY:** Now the four factors, one by one. \[PAUSE\] Phi: a free scale factor, with no constraint. We call it NormFactor. We use it for the signal strength mu, and for a background normalised by a control region. Eta: the normalisation, between one minus epsilon and one plus epsilon, with a Gaussian constraint. It is OverallSys. Sigma: the shape. We give the down and the up histograms, and the shape moves between them. It is HistoSys. Gamma: one factor for each bin, for the finite statistics of the simulation. It is StatError. \[PAUSE\] **The same name in two channels is the same parameter. This is a control region: the on/off problem of Lab 2, with histograms.** There are more details in the note: several channels fitted together, and the use cases. \[PAUSE\] Where do the up and down histograms come from? From the simulation, by reweighting the same events: the simulation is not run again. In the optional folder there is a course of the ROOT Team that shows it, with RDataFrame.
 
-**SAY:** One remark. In ROOT, we build the model with the C++ or Python API, or with hist2workspace. In pyhf, the same model is written in JSON, in pure Python. The two implement the same likelihood, and the LHC experiments cross-check them. **What you learn today is what ATLAS and CMS use to publish their models.**
+*IT: φ=NormFactor, η=OverallSys, σ=HistoSys, γ=StatError. Stesso nome in due canali = stesso parametro = regione di controllo. Up/down si ottengono riscalando gli stessi eventi (ROOT Team course, optional).*
+
+**\[DO\] slide 10 — Template histograms and MC statistics**
+
+**SAY:** A last point, and an important one. A template is the sum of the weights of the simulated events in a bin. Its uncertainty is the square root of the sum of the squared weights. \[PAUSE\] We treat the factor gamma, with nominal value one, as a nuisance parameter, with an auxiliary measurement. A Poisson of m b, with expected value gamma times tau b. And tau b equals m b, equal to nu zero over delta, squared. \[PAUSE\] **It is exactly the on/off problem of Lab 2. The Monte Carlo is the control region.** The method is from Barlow and Beeston, in the nineteen-nineties. \[PAUSE\] One warning. ROOT freezes gamma if the relative error of the bin is below five percent, by default. And the default constraint is Gaussian. So we set both explicitly. You will see it in the notebook.
+
+*IT: template = somma dei pesi, errore = radice della somma dei pesi²; γ_b con misura ausiliaria Poisson (on/off del Lab 2, MC come regione di controllo; Barlow–Beeston). Attenzione: soglia 0.05 di default congela γ e il vincolo di default è gaussiano: impostare soglia 0 e Poisson.*
+
+**\[DO\] slide 11 — Same likelihood, different file format**
+
+**SAY:** One remark. In ROOT we build the model with the C++ or Python API. In pyhf, the same model is written in JSON. The two implement the same likelihood, and the experiments cross-check them. **What you learn today is what ATLAS and CMS use to publish their models.**
 
 ---
 
-## 0:40 — Hands-on A: One toy, three ways (slides 11–13, 40 min)
+## 0:35 — Live coding A1: the first lines (5 min)
 
-**\[DO\] slide 12 — Exercise A**
+**\[DO\]** Open the notebook ex A1. Run the setup cell and the cell A1.1 (templates), already written. Open cell A1.2, with the `build` function. The helper `th1` is given. We fill the TODO line on the screen. Students may follow, but it is not required.
 
-**SAY:** Exercise A uses the course of the ROOT Team. It is in the folder third party. The files are theirs, with their licence, and the notebook explains it. \[PAUSE\] There is one toy simulator, one dataset, and three fits of the same data. Step one: run the five macros. They are written in C++ and compiled just in time, but we run them from the notebook. Step two: read the file physics dot h. Where do mu and theta act? Is the simulation run again? Step three: compare the fits. Step four: from the nuisance parameter alpha, compute theta, and compare with the true value, one point three. Step five: slice and profile of mu, as in Lab 2. \[PAUSE\] Forty minutes. If a macro fails, tell me immediately.
+**SAY:** First look at the templates. Signal and background histograms, with a weight for each event, and an error for each bin. \[PAUSE\] Now the function build. A Measurement is the whole analysis. We say: the parameter of interest is mu. One channel, called SR, with the data. Two samples, with their histograms. \[PAUSE\] **For the signal, the line: add norm factor, mu, start value one, range from zero to five.** This is the factor phi of the slide. Nothing else changes. \[PAUSE\] Look at the option for the statistical error: threshold zero, and a Poisson constraint. With the defaults, ROOT would freeze all the gamma parameters of this toy, and the constraint would be Gaussian. \[PAUSE\] Run it. Two fits, with and without the StatError. Compare the two errors on mu.
 
-*IT: eseguire le 5 macro dal notebook; domande su physics.h; theta^ = 1 + α·0.4 vs 1.3; slice vs profile.*
+*IT: riempi dal vivo la riga `sig.AddNormFactor("mu", 1, 0, 5)` (circa 5 min). Spiega Measurement/Channel/Sample, `SetStatErrorConfig(0.0, "Poisson")`. Si lanciano i due fit: con e senza StatError.*
+
+**Expected (to verify on your machine):** both fits converge, covQual 3. The error on mu is larger with StatError. **If it fails:** the first line of the error tells which object is missing; check that the first cells have run.
+
+---
+
+## 0:40 — Hands-on A1, part 1 (slide 13, 50 min)
+
+**\[DO\] slide 13 — Exercise A1**
+
+**SAY:** Now it is your turn. Notebook A1. \[PAUSE\] Step one, which we did together: the measurement with the NormFactor, and the StatError. Step two: MINOS on mu. Keep the HESSE error before MINOS, as in Lab 2. Are the errors symmetric? Step three: the significance of mu equal to zero, with the profile likelihood calculator. \[PAUSE\] In the second part we add the systematics, and the upper limit. Fifty minutes for the first part. If a cell fails, tell me immediately.
+
+*IT: 4 passi in due parti. Parte 1: modello, MINOS, significatività. Parte 2: OverallSys, HistoSys, limite.*
 
 **While walking around:**
 
-- Did all the macros run? Which one failed?
-- Where is the weight of the event computed?
-- Why is the simulation never run again for a different theta?
-- What is the correlation between mu and alpha?
+- Did the fit converge? What does the status say?
+- Where is the histogram of the data? How is it generated? (Poisson, seed = your student ID.)
+- Why does the error on mu grow with StatError?
+- Are the MINOS errors the same as HESSE?
 
-**At the end (SAY):** Let's stop. \[PAUSE\] Key message: **in this toy, the physics parameters act only through weights. We simulate once, and we reweight.** This is very common in real analyses, for example for scale factors. And the nuisance parameter widens the uncertainty on mu: the profile is wider than the slice.
-
-
-**\[DO\] slide 13 — Key Takeaways from Hands-on A (2 min, at the end)**
-
-**SAY:** Statistics. **The unbinned fit uses the known shapes. The HistFactory fit uses templates from simulation, and the templates have their own statistical uncertainty.** The three fits of the same toy give compatible results: three ways to write one likelihood. \[PAUSE\] Tools. The macros of the ROOT Team course run from Python, with subprocess, and the results are in the results folder.
-
-*IT: statistica: unbinned = forme note; HistFactory = template da simulazione con propria incertezza statistica (ActivateStatError); i tre fit dello stesso toy sono compatibili. Strumenti: macro del corso ROOT Team lanciate da Python; risultati in results/.*
+**At the end (SAY):** Let's stop. \[PAUSE\] **The finite statistics of the templates is a systematic, and it enters like any nuisance parameter: the error on mu grows.** MINOS and HESSE are close if the model is simple. We will see what happens with more parameters. *(Numbers: to verify on your machine.)*
 
 ---
 
-## 1:20 — BREAK (10 min)
+## 1:30 — BREAK (10 min)
 
-**SAY:** Let's take a break. We restart at 10:15.
-
----
-
-## 1:30 — Talk B: RDataFrame Vary and modern C++ (slides 14–16, 10 min)
-
-*Time-box: 10 minutes, plus the 5-minute live coding. No slide is removed: if you are late, say the bold line of each slide and come back to the rest at the end of the hands-on.*
-
-**\[DO\] slide 15 — Systematic variations in one event loop**
-
-**SAY:** Where do the up and down histograms come from? From RDataFrame, with a function called Vary. \[PAUSE\] Look at the code. We define a column, here the weight. And we say: for the variations theta up and theta down, the column has these other values. Then we ask for a histogram. RDataFrame gives us the nominal histogram, and a map with the varied histograms. **All in one event loop.** The cost is almost the same as a single loop, not one loop for each variation. And the varied histograms are exactly the inputs of the HistoSys modifier.
-
-*IT: Vary: istogrammi nominale + varianti in un solo loop. Sono gli input dei HistoSys.*
-
-**\[DO\] slide 16 — Why modern C++**
-
-**SAY:** Why do I insist on modern C++? \[PAUSE\] Look at this code. We declare a C++ function from Python. The interpreter compiles it just in time. Then we use it in a Define. We have the speed of C++, from the comfort of Python. And a Python loop over events does not scale. RDataFrame does. \[PAUSE\] Also: the code of the experiments is C++. If you want to work in a collaboration, you must be able to read it. **Python is the glue. C++ is the engine.** There is an optional notebook that measures the speed: Python loop, RDataFrame, and multithreaded RDataFrame.
-
-*IT: JIT, lambda, RVec; un loop Python non scala; il codice degli esperimenti è C++. Notebook opzionale per i tempi.*
+**SAY:** Let's take a short break. We restart at 10:40.
 
 ---
 
-## 1:40 — Live coding B1: the NormFactors (5 min)
+## 1:40 — Talk B: from the model to a result (lab4\_cls.md, slides 1–5, 10 min)
 
-**\[DO\]** Open the notebook ex B, cell B1. `build_meas` is already there, with two TODO lines. We fill them on the screen.
+*Time-box: 10 minutes, plus the 5-minute live coding. Open the file `lab4_cls.md` (slides of Talk B) before the break. The slide 17 of lab4.md only points to it.*
 
-**SAY:** Now the heart of the model. \[PAUSE\] In each channel we loop over the samples. **For the signal sample: AddNormFactor, mu, start value one, range from zero to five. This is the parameter of interest.** \[PAUSE\] For the ZZ sample: AddNormFactor, kZZ, start value one, range from zero point one to three. **We add it in both channels, with the same name. Because the name is the same, the parameter is shared.** \[PAUSE\] This is the control region of Lab 2, written in HistFactory: the control region measures kZZ, and the signal region uses it.
+**\[DO\] slide 2 — One workspace, three questions**
 
-*IT: riempi dal vivo i 2 TODO di build_meas (circa 5 min): AddNormFactor("mu",1,0,5) sul segnale; AddNormFactor("kZZ",1,0.1,3) su ZZ (solo se free_zz). Stesso nome nei due canali = parametro condiviso = regione di controllo del Lab 2.*
+**SAY:** Welcome back. The model is built. Now, as in Lab 3, three questions with one likelihood. How significant is the excess? How large is mu? Nothing is seen: how large can mu be? \[PAUSE\] The first two you know already. Today, the third.
 
-**Ask:** Why does the same name in two channels matter? **Expected:** it is the same parameter: the control region constrains it for the signal region.
+**\[DO\] slide 3 — Why CLs**
+
+**SAY:** We want an upper limit. We use a test statistic q mu. It is large for data that look like background. Take the observed value. \[PAUSE\] The p-value p s plus b is the probability of a value as large or larger, for the signal hypothesis. If it is below five percent, we exclude mu. \[PAUSE\] But there is a problem. **If the experiment has no sensitivity, a downward fluctuation of the background excludes mu, even a signal that we could never see.** \[PAUSE\] The solution is CLs. We divide p s plus b by CL b: the same probability, under the background-only hypothesis. After a downward fluctuation of the background, CL b is small too, the ratio is larger, and the limit is more conservative. **CLs is conservative where the sensitivity is poor.** We exclude mu if CLs is below five percent, and the limit is the largest mu with CLs above five percent. We find it by a scan of mu.
+
+*IT: q_μ grande per dati da solo fondo; p_{s+b}; problema: senza sensibilità una fluttuazione in basso del fondo esclude μ. CLs = p_{s+b}/CL_b, conservativo; limite = massimo μ con CLs ≥ 0.05, scan.*
+
+**\[DO\] slide 4 — Expected limit and bands**
+
+**SAY:** Two numbers. The observed limit uses the data. The expected limit is the median of the limits of many background-only experiments. The bands are the one and two sigma quantiles. \[PAUSE\] **If the observed limit is below the expected one, the data fluctuated below the background expectation.** We use asymptotic formulae: fast, good for large counts. With few counts, toys. The reference is the paper of Cowan and others, the same of Lab 2.
+
+*IT: osservato vs atteso (mediana dei fondi), bande ±1σ, ±2σ; asintotico vs toy.*
 
 ---
 
-## 1:45 — Hands-on B: HistFactory on CMS H to 4 leptons (slides 17–20, 35 min)
+## 1:50 — Live coding B1: the upper limit (5 min)
 
-**\[DO\] slide 18 — The case**
+**\[DO\]** Open the notebook ex A1, cell A1.6 (slide 5 of Talk B on the screen). The snapshots and the calculator are written. We fill the TODO line and read the cell.
 
-**SAY:** The case: CMS Open Data, Higgs to four leptons. Real data. Look at the table. The signal region: thirty-seven bins from seventy to one hundred eighty-one GeV. Data: one hundred two events. And the control region: one single bin, with everything above one hundred eighty-one GeV. Data: one hundred seventy-six events. \[PAUSE\] **The signal is a parameter, mu. The ZZ background has a free normalisation, shared by the two channels. The control region measures it.**
+**SAY:** The tool is the HypoTestInverter. It needs two ModelConfigs. One for signal plus background, with mu equal to one. One for background only, with mu equal to zero. \[PAUSE\] **Each has a snapshot: the value of mu that defines the hypothesis.** Look at the two lines: we set mu, we set the snapshot. \[PAUSE\] The calculator is asymptotic. The order of the arguments: the data, the alternative hypothesis, which is background only, then the null hypothesis, which is signal plus background. **This order is a classical mistake.** We say one-sided. Then the inverter: confidence level ninety-five percent, use CLs. \[PAUSE\] And now the line that we write: set fixed scan. Thirty points, from zero to three. Run it. We read the observed limit, the expected one, and the bands. And we plot the scan.
 
-*IT: dati reali CMS; SR 37 bin, 102 eventi; CR 1 bin, 176 eventi; kZZ condiviso.*
+*IT: riempi `inv.SetFixedScan(30, 0.0, 3.0)`. Spiega i due ModelConfig con snapshot, ordine degli argomenti (data, alt = B, null = S+B), OneSided, UseCLs.*
 
-**\[DO\] slide 19 — Exercise B**
+**Expected (to verify on your machine):** the scan runs in a few seconds. The expected limit is between the minus one and the plus one sigma bands. **If it fails:** check the snapshots, and the order of the arguments. If the limit is at the edge of the scan, widen the range.
 
-**SAY:** Exercise B. Step one: build the measurement. Two channels, four samples. The signal has the NormFactor mu. The ZZ has the NormFactor k ZZ, and it is the same name in both channels. Step two: fit. Then compare with a fit without the control region. Step three: the interval on mu and the significance. Step four: add a five percent luminosity uncertainty. \[PAUSE\] **Attention: five percent is an illustrative size, not the CMS value. In a real analysis, use a number you can justify.** Step five: slice and profile of mu, and the correlation between mu and k ZZ. Thirty-five minutes.
+---
 
-*IT: B1 Measurement, B2 con/senza CR, B3 interval/Z, lumi 5% (illustrativo!), B4 anatomia. Attesi: μ≈0.98, kZZ≈0.90, Z≈3.5, \[0.62,1.43\]; senza CR μ≈0.92, Z≈3.3.*
+## 1:55 — Hands-on A1, part 2, then A2 (slides 13–14, 50 min)
+
+**\[DO\] slide 13 — Exercise A1, steps 3 and 4 · slide 14 — Exercise A2**
+
+**SAY:** Part two. Step three of A1: add the systematics, one at a time. First the OverallSys on the signal: a ten percent uncertainty on the efficiency. The size is illustrative. Then the HistoSys, on the shape of the background. Look at the error on mu, with HESSE and with MINOS, and at the profile and the slice. \[PAUSE\] Step four: the upper limit, on background-only data. \[PAUSE\] Then, if you have time, A2. A different problem. A signal whose shape and rate depend on the parameters: an oscillation probability, delta m squared and sine squared two theta. HistFactory cannot do this. We use plain RooFit, with the template as a RooHistFunc. \[PAUSE\] Fifty minutes. If A2 does not converge, change the starting values.
+
+*IT: A1 passo 3 (OverallSys, HistoSys; slice vs profile), passo 4 (limite). Poi A2 (RooFit puro): forma e rate dipendono dai parametri, HistFactory non può.*
 
 **While walking around:**
 
-- Is the NormFactor named exactly the same in the two channels?
-- Did you set the histograms to be owned by HistFactory?
-- What does the check say?
-- Why is the correlation between mu and k ZZ small?
+- Is the HistoSys the same total as the nominal? (We keep the shape only: same integral.)
+- Which parameters float? (Print the names; no gamma.)
+- What is the correlation between mu and the systematics?
+- A2: where does the yield depend on delta m squared? (The ratio of the two integrals.)
+- A2: did MINOS give the asymmetric errors?
 
-**At the end (SAY):** Let's look at the results. The control region says that k ZZ is about zero point nine. \[PAUSE\] The simulation overestimates the ZZ background by about ten percent. With less background, the same data need more signal: mu goes from zero point nine two to zero point nine eight. And the significance increases from three point three to three point five. **This is the value of a control region.** And three point five sigma is evidence, not a discovery.
-
-
-**\[DO\] slide 20 — Key Takeaways from Hands-on B (2 min, at the end)**
-
-**SAY:** Statistics. **A control region constrains a background normalisation that the signal region shares. A shared NormFactor, with the same name in two channels, is one parameter.** The luminosity uncertainty is a global nuisance parameter that scales all the samples. \[PAUSE\] HistFactory. Measurement, channel, sample. Add norm factor mu on the signal, add norm factor kZZ on ZZ, and set lumi and set lumi relative error. The workspace goes straight into RooStats.
-
-*IT: statistica: la regione di controllo vincola una normalizzazione condivisa; stesso NormFactor in due canali = un parametro; incertezza sulla luminosità = nuisance globale. HistFactory: Measurement/Channel/Sample; AddNormFactor mu e kZZ; SetLumi e SetLumiRelErr; workspace → RooStats.*
+**At the end (SAY):** Let's look at the results. \[PAUSE\] **The systematics widen the profile of mu: the error grows with each source.** The HistoSys is correlated with mu through the shape; the OverallSys only rescales the signal. The limit: the observed value should be close to the expected one, because the data are background only. \[PAUSE\] For A2: the contour of the two parameters is not an ellipse. **The amplitude and the frequency of the oscillation are correlated: the rate and the shape carry the information together.** *(Numbers: to verify on your machine.)*
 
 ---
 
-## 2:20 — BREAK (10 min)
+**\[DO\] slide 15 — Key Takeaways from Hands-on A (2 min, at the end)**
 
-**SAY:** Let's take a short break. We restart at 11:15 with a new topic: how to select events.
+**SAY:** Statistics. **The binned likelihood is a product of Poisson terms, one per bin, times the constraints.** The templates are known only up to their Monte Carlo statistics: the error on mu grows. A systematic is a nuisance parameter with a constraint: the profile gets wider. And CLs is conservative where the experiment has no sensitivity. \[PAUSE\] Tools. Measurement, Channel, Sample. Add norm factor, activate stat error, add overall sys, the HistoSys. The HypoTestInverter, with two ModelConfigs and their snapshots. And when the shape depends on the parameters: RooHistFunc, RooFormulaVar and RooWrapperPdf.
 
----
-
-## 2:30 — Talk C: Selecting events with TMVA (lab4\_tmva.md, 20 min)
-
-*Slides: lab4\_tmva.md. This is a different file: open it before the break.*
-
-**\[DO\] slide 2 — The problem**
-
-**SAY:** Until now, we had the events already selected. Today, a short look at how to select them. The data are from the MAGIC telescope: gamma rays are the signal, hadrons are the background. Ten image parameters for each event. \[PAUSE\] A cut on one variable is not enough, so we combine them. Rectangular cuts are simple and transparent. Fisher is a linear combination. And the BDT, the boosted decision tree, is the workhorse of high-energy physics. TMVA trains, tests, and compares them, and makes the plots for us.
-
-*IT: problema gamma/adroni, 10 variabili, tagli rettangolari, Fisher, BDT; TMVA fa training, test e grafici.*
-
-**\[DO\] slide 3 — Vocabulary**
-
-**SAY:** Machine-learning people use different words. Recall is the signal efficiency. False-positive rate is the background efficiency. One minus it is the background rejection. Precision is the purity. And accuracy, we do not use it. \[PAUSE\] **The efficiencies do not depend on the signal-to-background ratio. The purity does.** That is why in physics we quote the two efficiencies, and the expected yields, separately.
-
-*IT: tabella ML ↔ fisica; efficienze indipendenti da S/B, purezza no.*
-
-**\[DO\] slides 4–5 — ROC and the naive figure of merit**
-
-**SAY:** The ROC curve plots the background rejection against the signal efficiency. Every point is a cut on the classifier response. So, different cuts are different working points of the same classifier. Which is the best? **It depends on what you want to measure.** Choose the cut by optimising the final significance, not the accuracy. \[PAUSE\] The naive figure of merit is s over square root of b. It is valid for s much smaller than b, and large b. But when the background goes to zero, it explodes. Example: three signal events, background of zero point one. s over square root of b is about nine and a half, from three events. It is pathological.
-
-*IT: ROC, working point; s/sqrt(b) patologico a basso fondo (3 eventi, b=0.1 → 9.5).*
-
-**\[DO\] slide 6 — The Asimov significance**
-
-**SAY:** The Asimov significance comes from the profile-likelihood ratio, with b known. It is the paper of Cowan, Cranmer, Gross and Vitells, the same one I asked you to read. It is always smaller than or equal to s over square root of b. It behaves well for small b, and for s much smaller than b it is the same as the naive formula. \[PAUSE\] One limit: it ignores the uncertainty on b. In Lab 3 you know how to include it, as a nuisance parameter.
-
-*IT: Z_A da profile likelihood, sempre ≤ s/sqrt(b); limite: ignora l'incertezza su b (Lab 3).*
-
-**\[DO\] slides 7–8 — What the notebook does, take-home messages**
-
-**SAY:** Now the notebook. It converts the data to ROOT trees, it trains a BDT and a Fisher with TMVA, it reads the test tree, and it scans the cut: efficiencies, purity, the two significances. Then it finds the optimal cut for two different sets of expected yields. **The optimal cut moves.** \[PAUSE\] Three messages to remember. Translate the words: recall is efficiency, precision is purity. Optimise the physics figure of merit, with the expected yields. And the efficiency is a systematic: model it as a nuisance parameter.
-
-*IT: cosa fa il notebook; 3 messaggi: tradurre il vocabolario, ottimizzare la figura di merito fisica, efficienza = sistematica.*
+*IT: statistica: Poisson per bin × vincoli; stat MC dei template = sistematica; sistematiche allargano il profilo; CLs conservativo. Strumenti: Measurement/Channel/Sample, AddNormFactor, ActivateStatError, AddOverallSys, HistoSys, HypoTestInverter; A2: RooHistFunc, RooFormulaVar, RooWrapperPdf.*
 
 ---
 
-## 2:50 — Guided demo C: TMVA on MAGIC (35 min)
+## 2:45 — BREAK (10 min)
 
-**SAY:** Please open demo C, tmva magic demo, in the lab four folder. We go step by step. The questions at the end are for discussion. \[PAUSE\] Run the cells with me. The training takes a short time. While it runs, look at the TMVA plots: the ROC curve, and the response of signal and background.
-
-*IT: demo guidata, non da consegnare; eseguire insieme; mentre il training gira, guardare i grafici TMVA.*
-
-**Milestones to follow in the room:**
-
-- Data converted, two ROOT files created: signal and background.
-- BDT and Fisher trained: the file TMVA magic dot root exists.
-- The scan runs: the optimal cut is printed for s over square root of b and for Z A.
-- The check cells say PASS.
-
-**Questions for the discussion at the end (from the notebook):**
-
-- Why does s over square root of b push the cut to extreme values when the background efficiency goes to zero, and what does Z A do instead?
-- Change the illustrative yields. How do the optimal cut and the two significances move?
-- The cut was optimised on the test sample, then used on data. What bias does it introduce, and how do you avoid it?
-- Which systematic uncertainty would you add to the model, and as which kind of nuisance parameter?
+**SAY:** Let's take a short break. We restart at 11:55, with the open lab.
 
 ---
 
-## 3:25 — Open lab (20 min)
+## 2:55 — Open lab (slides 18–21, 50 min)
 
-**SAY:** Now twenty minutes of open lab. Finish Exercise A and Exercise B. Today you submit both. \[PAUSE\] Run each notebook from the top, and check that every check says PASS. If a check fails, call me. If you have finished, try the questions at the end of the TMVA demo, or look at the optional notebooks. I walk around.
+**SAY:** Now fifty minutes of open lab. \[PAUSE\] **Finish A1: this is the notebook that you submit.** Run it from the top, and check that every check says PASS. If you have finished, try A2. If you want more, there is Exercise B, with real data from CMS, and a control region that measures the ZZ background. It is optional. \[PAUSE\] I walk around. Please call me early.
 
-*IT: 35 minuti di lab aperto: finire A e B (da consegnare entrambi), check PASS; se hanno finito, domande TMVA o notebook opzionali.*
+*IT: 50 minuti di lab aperto. Finire A1 (da consegnare), poi A2 o B. Gira tra i banchi.*
+
+**If somebody starts Exercise B, SAY (slide 19, 20):** The case: CMS Open Data, Higgs to four leptons. The signal region has thirty-seven bins, one hundred two events. The control region is one bin, one hundred seventy-six events. The signal is mu. **The ZZ background has a free normalisation, with the same name in the two channels: it is one parameter, measured by the control region.** Step one: build the measurement. Step two: fit with and without the control region. Step three: interval and significance. Step four: add a five percent luminosity uncertainty. **Attention: five percent is an illustrative size, not the CMS value.** Step five: slice and profile, and the correlation between mu and k ZZ.
+
+*IT: Ex B opzionale. Attesi (da ricontrollare): μ≈0.98, kZZ≈0.90, Z≈3.5, [0.62, 1.43]; senza CR μ≈0.92, Z≈3.3. Con CR kZZ≈0.9: la simulazione sovrastima ZZ di circa il 10%; 3.5σ = evidenza, non scoperta.*
 
 **Questions to ask each student:**
 
-- Does your Exercise A run to the end? Which step was the hardest?
-- In Exercise B, what happens to mu when you remove the control region?
-- What is the meaning of the parameter k ZZ?
-- Which of the two significances would you quote, and why?
+- Does your A1 run to the end? Which step was the hardest?
+- What does StatError add to the error on mu? Why?
+- Which systematic widens the profile of mu more? How do you see it?
+- Why is CLs larger than p s plus b? When does it matter?
+- In A2: why can't HistFactory write this model?
 
 ---
 
-## 3:45 — Wrap-up and feedback (slide 21, 10 min)
+## 3:45 — Wrap-up and feedback (slide 22, 15 min)
 
-**SAY:** Let's finish the course. \[PAUSE\] You can now do four things. You can write the complete model: the marked Poisson, the nuisance parameters, the constraints, the control regions. You can fit it and validate it with toys. You can make statements with RooStats: a significance, an interval, a limit. And you can read a HistFactory workspace, the same as in a published paper. \[PAUSE\] Before you leave. Please upload both notebooks of Lab 4, A and B, on Virtuale. In total you submit two notebooks out of three for each of the first three labs, and both of Lab 4. The solutions of Lab 4 are published after the lab. The optional material is in the optional folder: the speed test, the convolution, and the upper limits. And please fill the short anonymous feedback form. It has five questions. **Your feedback decides what I change next year.** \[PAUSE\] Thank you very much. It was a pleasure.
+**SAY:** Let's finish the course. \[PAUSE\] You can now do four things. You can write the complete model: the marked Poisson, the nuisance parameters, the constraints, the control regions. You can build the binned version, from histograms. You can fit it and validate it with toys. And you can make statements with RooStats: a significance, an interval, a limit. \[PAUSE\] Before you leave. Please upload notebook A1 of Lab 4 on Virtuale. A2 and B are optional. In total you submit two notebooks out of three for each of the first three labs, and A1 of Lab 4. The solutions of Lab 4 are published after the lab. The optional material is in the optional folder: the ROOT Team toy with the systematic variations, the TMVA demo, the speed test, the convolution, and the upper limit on the on/off model. And please fill the short anonymous feedback form. It has five questions. **Your feedback decides what I change next year.** \[PAUSE\] Thank you very much. It was a pleasure.
 
-*IT: 4 competenze; consegna A e B del Lab 4 su Virtuale; riepilogo regola 2/3 + 2/2; soluzioni dopo la scadenza; materiale opzionale; modulo anonimo di feedback (5 domande).*
+*IT: 4 competenze; consegna A1 su Virtuale (A2 e B opzionali); riepilogo regola 2/3 + A1; soluzioni dopo la consegna; materiale opzionale; modulo anonimo di feedback (5 domande).*
 
 ---
 
 ## Emergency notes
 
-- **Running late?** Shorten Talk C to slides 2, 3 and 6, and run the demo in 25 minutes. Never skip the submission rule at the end.
-- **TMVA does not run on a laptop?** Say: Please use the Codespace, or follow on my screen. The training is the same.
-- **Exercise A macros fail to compile?** They need the C++ compiler. Say: Please use the Codespace. We fix your laptop after class.
-- **A notebook does not run?** Say: Please call me. Do not lose time: check the cell that fails, and read me the error.
+- **Running late?** Skip A2 (move it to the open lab, or to home). Never skip the submission rule at the end. Talk B can be cut to slides 3 and 5.
+- **HistFactory build fails?** Typical: a histogram not owned by HistFactory, or a name used twice. Say: Please read me the first error line. The cell `th1` and the unique names in `build` must not change.
+- **gamma parameters not in the fit?** The threshold is not zero. Check `SetStatErrorConfig(0.0, "Poisson")` and `ActivateStatError()`.
+- **CLs scan does not run or gives strange numbers?** Check the snapshots, the order of the arguments `(data, mc_b, mc)`, and the range of the scan. If the limit is at the edge, widen the range.
+- **A2 does not converge?** The delta m squared has several minima. Say: Please change the starting values, or restrict the range of dm2. Use the solution for the cell only.
+- **A student asks about RDataFrame, Vary or TMVA?** Say: Good question. There is a notebook in the optional folder. We have no time today; come to me after the lab.
 - **A student asks about the exam?** Say: When the required notebooks are in, your lab work counts as done and you can take the written exam. Details are in the course page.
-- **A student asks about RooUnfold or more TMVA?** Say: Good question. It goes beyond the four labs. Ask me after class.
+- **A student asks about RooUnfold or more?** Say: Good question. It goes beyond the four labs. Ask me after class.
 
 ---
 
 ## Setup reminders (laptops and Codespaces)
 
-**SAY (at the start):** A practical point for today. Exercise A runs C++ macros, so it needs the compiler. If it does not work on your laptop, please use Codespaces in the browser. \[PAUSE\] When you finish, download your two notebooks, and upload them on Virtuale. Then stop your codespace.
+**SAY (at the start):** A practical point for today. The notebooks use the HistFactory and RooStats libraries: some cells take some seconds, the limit scan about a minute. Please be patient, and do not close the notebook while a cell is running. If ROOT does not work on your laptop, please use Codespaces in the browser. \[PAUSE\] When you finish, download your notebook, and upload it on Virtuale. Then stop your codespace.
 
-*IT: Exercise A usa macro C++ (compilatore); piano B Codespaces; scaricare i notebook, caricarli su Virtuale, fermare il codespace.*
+*IT: HistFactory e RooStats richiedono qualche secondo, lo scan CLs circa un minuto; piano B Codespaces; scaricare il notebook, caricarlo su Virtuale, fermare il codespace.*
 
 **Notes for you:**
 
-- The ROOT Team macros of Exercise A are in C++ and need the compiler: they work in the Codespace. On a laptop, ask if the check setup shows the compiler PASS.
-- The TMVA demo writes files in the working folder: TMVA magic dot root and the dataset magic folder. In a Codespace the quota is not an issue; on a laptop, make sure there is a writable folder.
-- Remind them that both notebooks of Lab 4 go on Virtuale.
+- The notebooks write files in `results/` (workspaces of HistFactory): the working folder must be writable.
+- Remind them that A1 goes on Virtuale. Students in Codespaces download the notebook first.
+- If a student sees a crash in HistFactory or RooStats on their own laptop, ask for the ROOT version, compare it with the Codespace, and suggest to continue there.
 
 | Situation | Say | IT |
 | --- | --- | --- |
 | Prepare | Please run the notebook from the top. | Eseguite il notebook dall'inizio |
-| Compiler | Does the check setup say PASS for the compiler? | check\_setup dice PASS per il compilatore? |
-| Upload | Please upload both notebooks on Virtuale. | Caricate i due notebook su Virtuale |
+| Slow | This step takes a minute. Please be patient. | Ci vuole un minuto |
+| Version | Which ROOT version do you have? | Che versione di ROOT? |
+| Fallback | Please continue in Codespaces. | Continuate in Codespaces |
+| Upload | Please upload notebook A1 on Virtuale. | Caricate il notebook A1 su Virtuale |
 | Stop | Please stop your codespace. | Fermate il codespace |

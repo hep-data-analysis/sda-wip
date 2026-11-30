@@ -13,7 +13,7 @@ style: |
 
 <!-- _class: lead -->
 <!-- _paginate: false -->
-# Lab 4 — HistFactory and your analysis
+# Lab 4 — HistFactory and limits
 **Statistical Data Analysis for Nuclear and Subnuclear Physics — Module 3**
 G. Sirri · Hands-on sessions, 9:00–13:00
 
@@ -33,7 +33,7 @@ G. Sirri · Hands-on sessions, 9:00–13:00
 2. **One** nuisance parameter if the source is fully correlated across the channels. In general, the number of nuisance parameters is the **rank** of the covariance matrix
 3. **Discovery**: the $p$-value of the background-only hypothesis. **Upper limit**: $\text{CL}_s$, with `HypoTestInverter`
 
-Today closes the chain: **binned models**, and a first look at **event selection** with TMVA.
+Today closes the chain: **binned models** built from histograms, and the **upper limit**.
 
 ---
 
@@ -43,7 +43,7 @@ The solutions are in the `solutions` branch: [`solutions/lab3/`](../solutions/la
 
 - **[A](../solutions/lab3/ex_A_solution.ipynb)**: on/off with a Gaussian constraint, and the significance (A1, A2)
 - **[B](../solutions/lab3/ex_B_solution.ipynb)**: `ModelConfig`, intervals, and the significance of the background-only hypothesis (B1–B3)
-- **[C](../solutions/lab3/ex_C_solution.ipynb)**: OPERA: covariance and diagonalisation (C1–C3)
+- **[C](../solutions/lab3/ex_C_solution.ipynb)**: two channels with correlated background: covariance, diagonalisation, rank (C1–C3)
 
 ---
 
@@ -52,60 +52,85 @@ The solutions are in the `solutions` branch: [`solutions/lab3/`](../solutions/la
 | Time | |
 |---|---|
 | 9:00 | Recap and Lab 3 questions |
-| 9:20 | Talk A: from histograms to a likelihood (HistFactory) |
-| 9:40 | Hands-on A: one toy, three ways ([ROOT Team course](../../third_party/root-cpp-course-roofit)) |
-| 10:20 | **Break (10 min)** |
-| 10:30 | Talk B: RDataFrame `Vary` and modern C++ |
-| 10:45 | Hands-on B: HistFactory on CMS $H\to4\ell$ |
-| 11:20 | **Break (10 min)** |
-| 11:30 | Talk C: selecting events with TMVA (slides [`lab4_tmva.md`](./lab4_tmva.md)) |
-| 11:50 | Guided demo C: BDT, efficiency, Asimov significance |
-| 12:25 | Open lab: finish A and B, ask questions |
+| 9:20 | Talk A: why HistFactory, from the full model to the binned model |
+| 9:40 | Hands-on A1 (1): signal + background, `NormFactor`, `StatError`, MINOS |
+| 10:30 | **Break (10 min)** |
+| 10:40 | Talk B: from the model to a result ($Z$, interval, $\text{CL}_s$) |
+| 10:55 | Hands-on A1 (2): `OverallSys`, `HistoSys`, upper limit. Then A2 |
+| 11:45 | **Break (10 min)** |
+| 11:55 | Open lab: finish A1, A2, optional B |
 | 12:45 | Wrap-up and feedback |
 
 ---
 
 <!-- _class: lead -->
 # Talk A
-## From histograms to a likelihood
+## Why HistFactory
 
 ---
 
-# The binned model
+# Why HistFactory
 
-Bins $b$, expected counts $\nu_b(\vec\phi,\vec\alpha)$, observed $n_b$:
+The full model of Lab 3:
 
-$$L(\vec\phi,\vec\alpha)=\prod_{b\in\text{bins}}\text{Pois}\big(n_b\,|\,\nu_b(\vec\phi,\vec\alpha)\big)\;\times\;\prod_j c_j(a_j\,|\,\alpha_j)$$
+$$L(\mu,\vec\theta)=\underbrace{\text{Pois}\big(n\,|\,\nu(\mu,\vec\theta)\big)\prod_{i=1}^{n} f(x_i\,|\,\mu,\vec\theta)}_{\text{extended marked Poisson}}\;\times\;\underbrace{\prod_j c_j(a_j\,|\,\theta_j)}_{\text{constraints}}$$
 
-$$\nu_b=\sum_{\text{samples}}\;\underbrace{\nu^{0}_{sb}}_{\text{template}}\;\times\;\underbrace{\prod_\kappa \kappa_{sb}(\vec\phi,\vec\alpha)}_{\text{modifiers}}$$
+needs $\nu$ and $f$ **in closed form**. In a real analysis:
 
-It is the **extended marked Poisson model** of Lab 1, with a histogram as the shape and modifiers as nuisance parameters. **HistFactory** is the recipe that builds this likelihood from histograms.
+- $f$ comes from a complex Monte Carlo simulation: no analytic shape, only **histograms**
+- shape **and** normalisation change with the parameters
+- each systematic has its own constraint $c_j$, and one source moves several samples and channels
+- the finite size of the MC sample is an uncertainty too
 
----
-
-# HistFactory building blocks
-
-| Level | Meaning | In the ROOT API |
-|---|---|---|
-| **Measurement** | the whole analysis, POI, luminosity | `Measurement` |
-| **Channel** | a subset of the data defined by a selection, with its own data (signal region, control region) | `Channel` |
-| **Sample** | one **physics process**: a template histogram. The **component** of Lab 1 | `Sample` |
-| **Modifier** | how a parameter changes a sample | see next slide |
-
-Output: a **workspace** with a `ModelConfig`: the same objects you used in Lab 3.
+**HistFactory** writes this likelihood from histograms
+([CERN-OPEN-2012-016](https://cds.cern.ch/record/1456844/files/CERN-OPEN-2012-016.pdf); same model in Python: [`pyhf`](https://pyhf.readthedocs.io/en/v0.7.6/intro.html)).
 
 ---
 
-# Modifiers
+# From the full model to the binned model
 
-| Modifier | Effect | Constraint | Typical use |
+| Full model | Binned model |
+|---|---|
+| events $i$, marks $x_i$ | bins $b$, one histogram per **channel** $c$ |
+| $\text{Pois}(n\,\vert\,\nu)\prod_i f(x_i)$ | $\prod_{c,b}\text{Pois}(n_{cb}\,\vert\,\nu_{cb})$ |
+| $\nu f=\sum_k \nu_k f_k$ (components) | $\nu_{cb}=\sum_{s}\nu_{scb}$ (**samples**) |
+| $f_k(x)$ analytic | $\nu^0_{scb}$: **template histogram** |
+| parameters $\theta$ | free $\vec\phi$, constrained $\vec\alpha$, $\vec\gamma$ |
+| constraint $c_j(a_j\vert\theta_j)$ | Gaussian ($\alpha$), Poisson ($\gamma$) |
+
+$$L=\prod_{c,b}\text{Pois}(n_{cb}\,|\,\nu_{cb})\prod_p c_p(a_p\,|\,\alpha_p),\qquad
+\nu_{scb}=\gamma_{cb}\,\phi_s\,\eta_s(\vec\alpha)\,\sigma_{scb}(\vec\alpha),\quad \sigma_{scb}(0)=\nu^0_{scb}$$
+
+---
+
+# Reading $\nu_{scb}$: the modifiers
+
+| Symbol | HistFactory | Effect | Constraint |
 |---|---|---|---|
-| `NormFactor` | free scale factor | none | signal strength $\mu$; **a background normalised by a control region** |
-| `OverallSys` | scale by $1\pm\epsilon$ | Gaussian | luminosity, cross section |
-| `HistoSys` | morph the shape (up/down templates) | Gaussian | energy scale, tune parameter |
-| `StatError` | per-bin MC statistics | Poisson / Gaussian | finite simulation |
+| $\phi_s$ | `NormFactor` | free scale factor ($\mu$, `kZZ`) | none |
+| $\eta_s(\alpha)$ | `OverallSys` | normalisation, interpolated between $1\pm\epsilon$ | Gaussian |
+| $\sigma_{scb}(\alpha)$ | `HistoSys` | shape, interpolated between down/up templates | Gaussian |
+| $\gamma_{cb}$ | `StatError` | one factor per bin, shared by the samples with `StatError`: finite MC statistics | Poisson |
 
-A **shared** `NormFactor` between two channels is a **control-region measurement**: the same idea as the on/off problem, with histograms.
+- Same name in two channels = **same parameter**: a control region (the on/off problem of Lab 2, with histograms)
+- Several channels are fitted together (`RooSimultaneous`): see *Generalizations* and *Use cases* in CERN-OPEN-2012-016
+- Where the up/down templates come from: reweighting the same events in one loop, `RDataFrame.Vary` ([ROOT Team course](../../third_party/root-cpp-course-roofit/README.md), backup)
+
+---
+
+# Template histograms and MC statistics
+
+**Template**: $\nu^0_b=\sum_{i\in b}w_i$, with uncertainty $\delta_b=\sqrt{\sum_{i\in b}w_i^2}$.
+
+$\gamma_b$ (nominal 1) is a nuisance parameter with an auxiliary measurement:
+
+$$c(\gamma_b)=\text{Pois}\big(m_b\,|\,\gamma_b\tau_b\big),\qquad \tau_b=m_b=(\nu^0_b/\delta_b)^2$$
+
+It is the on/off problem of Lab 2, with the MC as control region (Barlow–Beeston).
+
+ROOT freezes $\gamma_b$ if $\delta_b/\nu^0_b<$ `RelErrorThreshold` (default 0.05), and its default constraint is Gaussian: set both, `SetStatErrorConfig(0.0, "Poisson")`.
+
+*Reference: R. Barlow, C. Beeston, Comput. Phys. Commun. 77 (1993) 219; J. Conway, [arXiv:1103.0354](https://arxiv.org/abs/1103.0354).*
 
 ---
 
@@ -121,81 +146,65 @@ What you learn today is what ATLAS and CMS use to publish their statistical mode
 
 <!-- _class: lead -->
 # Hands-on A
-## One toy, three ways
+## Signal and background from histograms
 
 ---
 
-# Exercise A (≈ 40 min)
+# Exercise A1 (≈ 75 min, in two parts)
 
-ROOT Team course `02-roofit`, in [`third_party/root-cpp-course-roofit/`](../../third_party/root-cpp-course-roofit/):
+Toy templates from a weighted simulation, one channel, signal + background.
 
-1. Run the pipeline (`make_toys`, `unbinned`, `analysis`, `histfactory`, `likelihood`)
-2. **Where do $\mu$ and $\theta$ act in the simulation?** (look at `physics.h`)
-3. Compare the three fits of the same data: numbers of events, $\hat\mu$, uncertainties
-4. Read $\hat\theta=\theta_{\rm nom}+\hat\alpha\,\Delta\theta$ and compare with $\theta_{\rm true}=1.3$
-5. Compare the slice and the profile of $\mu$ with Lab 2
+1. Build the `Measurement`: `NormFactor` $\mu$ on the signal, `StatError` (we write the first lines together, 5 min)
+2. Fit: HESSE and **MINOS**. Significance of $\mu=0$
+3. Add `OverallSys` (signal efficiency), then `HistoSys` (background shape). What changes in the profile of $\mu$, and in the error?
+4. **Upper limit** with $\text{CL}_s$ on background-only data
 
-Notebook: [`course/lab4/ex_A.ipynb`](../lab4/ex_A.ipynb) (guide, C++ macros run from Python)
+Notebook: [`course/lab4/ex_A1.ipynb`](../lab4/ex_A1.ipynb)
 
+---
+
+# Exercise A2 (≈ 25 min)
+
+A signal whose **shape and rate** depend on the parameters: $\nu_s(\Delta m^2,\sin^22\theta)$, with the template $\phi(E)$ and $\sin^2(1.27\,\Delta m^2L/E)$.
+
+1. Template as `RooHistFunc`, shape as `RooWrapperPdf`, yield as `RooFormulaVar`
+2. Fit, HESSE and MINOS on $(\Delta m^2,\sin^22\theta)$
+3. Profile and contour: the degeneracy between rate and shape
+
+HistFactory scales a template or interpolates between templates: it cannot express this. Plain RooFit can.
+
+Notebook: [`course/lab4/ex_A2.ipynb`](../lab4/ex_A2.ipynb)
 
 ---
 
 ### Key Takeaways from Hands-on A
 
 **Statistics**
-- The **unbinned** fit uses the **known shapes**, the **HistFactory** fit uses **templates** from simulation: the templates have their own **statistical uncertainty** (`ActivateStatError`)
-- The three fits of the same toy give **compatible** results: they are three ways to write one likelihood
+- The binned likelihood is a product of **Poisson terms**, one per bin, times the constraints. The templates are known only up to their **MC statistics** ($\gamma_b$): the error on $\mu$ grows
+- A systematic is a **nuisance parameter** with a constraint: it widens the profile of $\mu$. MINOS follows the real curve
+- $\text{CL}_s$ is conservative where the experiment has no sensitivity: the observed limit stays above what the sensitivity allows
 
 **Tools**
-- The macros of the ROOT Team course (`make_toys`, `unbinned`, `analysis`, `histfactory`) run from Python with `subprocess`. The results are in `results/*.root`
+- `Measurement`, `Channel`, `Sample`: `AddNormFactor`, `ActivateStatError`, `AddOverallSys`, `HistoSys`
+- `HypoTestInverter` with `UseCLs(True)`; two `ModelConfig`s with a snapshot of $\mu$
+- Parameter-dependent shape and rate: `RooHistFunc`, `RooFormulaVar`, `RooWrapperPdf`
+
 ---
 
 <!-- _class: lead -->
 # Talk B
-## RDataFrame `Vary` and modern C++
+## From the model to a result
 
 ---
 
-# Systematic variations in one event loop
+# Talk B
 
-```python
-ROOT.gInterpreter.Declare("double w_theta(double eta, double theta) {...}")   # weight as a function of theta
-
-df = df.Vary("bkg_w", "ROOT::RVec<double>{w_theta(eta, 1.4), w_theta(eta, 0.6)}",
-             ["theta_up", "theta_down"], "bkg_shape")
-h_nom = df.Histo1D(("h", ";|#eta|;events", 8, 0, 2.2), "aeta", "bkg_w")
-variations = ROOT.RDF.Experimental.VariationsFor(h_nom)
-h_up, h_down = variations["bkg_shape:theta_up"], variations["bkg_shape:theta_down"]
-```
-
-- **One event loop**: nominal and varied histograms together
-- The varied histograms are exactly the `HistoSys` inputs
-- Cost: close to a single loop, not $1+2N$ loops
-
-Code from the ROOT Team course: [`analysis.cpp`](../../third_party/root-cpp-course-roofit/analysis.cpp).
-
----
-
-# Why modern C++ in analysis
-
-```python
-ROOT.gInterpreter.Declare("""
-double mass_scale(double m, double k) { return m * (1 + k); }
-""")
-df = df.Define("m_up", "mass_scale(m, 0.005)")
-```
-
-- The expression is **compiled just in time**: C++ speed from Python
-- Lambdas, `auto`, `RVec`: concise, vectorised code
-- A Python loop over events does **not** scale; RDataFrame does
-- Production code (experiment frameworks) is C++: you can read and write both
-
-See the optional notebook [`course/optional/rdf_cpp_speed.ipynb`](../optional/rdf_cpp_speed.ipynb).
+Slides: [`lab4_cls.md`](./lab4_cls.md) ($Z$, interval, $\text{CL}_s$, `HypoTestInverter`).
 
 ---
 
 <!-- _class: lead -->
-# Hands-on B
+# Hands-on B (optional)
 ## HistFactory on CMS $H\to4\ell$
 
 ---
@@ -212,11 +221,11 @@ CMS Open Data, $H\to ZZ^*\to4\ell$ ([arXiv:1207.7235](https://arxiv.org/abs/1207
 
 - Signal: $\mu$ (`NormFactor`)
 - $ZZ$: `kZZ` (`NormFactor`) **shared** by both channels: the control region measures it
-- Other backgrounds: from simulation (Lab 3: they could be constrained)
+- Other backgrounds: from simulation
 
 ---
 
-# Exercise B (≈ 35 min)
+# Exercise B (optional, for willing students)
 
 1. Build the `Measurement`: two channels, four samples, shared `kZZ`
 2. Fit: $\hat\mu$, $\hat k_{ZZ}$. Compare with the fit **without** control region ($k_{ZZ}=1$)
@@ -225,7 +234,6 @@ CMS Open Data, $H\to ZZ^*\to4\ell$ ([arXiv:1207.7235](https://arxiv.org/abs/1207
 5. Slice vs profile of $\mu$: how correlated are $\mu$ and $k_{ZZ}$?
 
 Notebook: [`course/lab4/ex_B.ipynb`](../lab4/ex_B.ipynb)
-
 
 ---
 
@@ -236,24 +244,26 @@ Notebook: [`course/lab4/ex_B.ipynb`](../lab4/ex_B.ipynb)
 - A **luminosity uncertainty** is a global nuisance parameter that scales all the samples
 
 **HistFactory**
-- `Measurement`, `Channel`, `Sample`: `AddNormFactor("mu", 1, 0, 5)` on the signal, `AddNormFactor("kZZ", 1, 0.1, 3)` on ZZ, and `SetLumi`, `SetLumiRelErr` for the luminosity
+- Two channels in one `Measurement`; `AddNormFactor("kZZ", 1, 0.1, 3)` on ZZ in both
 - The workspace goes straight into RooStats
+
 ---
 
 # Wrap-up and feedback
 
 **You can now**
 - write the full model: marked Poisson, nuisance parameters, constraints, control regions
-- fit it, validate it with toys, and make statements with RooStats
+- build the binned version from histograms, fit it, and validate it with toys
+- make statements with RooStats: significance, interval, upper limit
 - read a HistFactory workspace and a published statistical model
 
 **Submission**
-- Lab 4: **both** notebooks (A and B), on **Virtuale**
-- In total: 2 of 3 notebooks in each of Labs 1–3, plus A and B of Lab 4
+- Lab 4: **A1**, on **Virtuale**. A2 and B are optional
+- In total: 2 of 3 notebooks in each of Labs 1–3, plus A1 of Lab 4
 - The solutions of Lab 4 are published after the lab
 
 **Before you leave**
-- Optional material: [`course/optional/`](../optional/)
+- Optional material: [`course/optional/`](../optional/) (ROOT Team toy with `Vary`, TMVA demo, speed test, convolution)
 - Short anonymous feedback form (5 questions)
 
 Thank you!

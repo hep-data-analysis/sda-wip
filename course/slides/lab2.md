@@ -412,4 +412,4 @@ Ask for help early. I walk around.
 2. We look at the solutions of all three at the beginning of Lab 3
 3. Read Cowan, Cranmer, Gross, Vitells, *Asymptotic formulae for likelihood-based tests of new physics* ([arXiv:1007.1727](https://arxiv.org/abs/1007.1727)), Sections 1–2
 
-**Next time:** constraints and auxiliary measurements, RooStats, correlated systematics (a real problem: OPERA).
+**Next time:** constraints and auxiliary measurements, RooStats, correlated systematics.

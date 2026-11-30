@@ -6,9 +6,9 @@ Four labs of four hours (9:00–13:00), two weeks apart. Tools: **ROOT, RooFit, 
 |---|---|---|---|---|
 | 1 | Data model, RooFit, fits | [`slides/lab1.md`](slides/lab1.md) | [`lab1/`](lab1/) | [`lhcb-b0-ppbar`](../gallery/lhcb-b0-ppbar.md) |
 | 2 | Likelihood, MINUIT, toys, nuisance parameters | [`slides/lab2.md`](slides/lab2.md) | [`lab2/`](lab2) | [`lhcb-b0-ppbar`](../gallery/lhcb-b0-ppbar.md), [`top-quark-on-off`](../gallery/top-quark-on-off.md) |
-| 3 | Systematics, RooStats, correlations | [`slides/lab3.md`](slides/lab3.md) | [`lab3/`](lab3) | [`top-quark-on-off`](../gallery/top-quark-on-off/), [`opera-tau-appearance`](../gallery/opera-tau-appearance.md) |
-| 4 | HistFactory, RDataFrame `Vary`, TMVA demo | [`slides/lab4.md`](slides/lab4.md), [`slides/lab4_tmva.md`](slides/lab4_tmva.md) | [`lab4/`](lab4) | [`cms-higgs-4l`](../gallery/cms-higgs-4l/), [`magic-gamma-hadron`](../gallery/magic-gamma-hadron.md), [`third_party/`](../third_party/) |
-| — | Optional: RDataFrame + C++ JIT, convolution, CL$_s$ | — | [`optional/`](optional/) | … |
+| 3 | Systematics, RooStats, correlations | [`slides/lab3.md`](slides/lab3.md) | [`lab3/`](lab3) | [`top-quark-on-off`](../gallery/top-quark-on-off.md) |
+| 4 | HistFactory (binned models), CL$_s$ | [`slides/lab4.md`](slides/lab4.md), [`slides/lab4_cls.md`](slides/lab4_cls.md) | [`lab4/`](lab4) | toy templates, [`cms-higgs-4l`](../gallery/cms-higgs-4l/) |
+| — | Optional: RDataFrame + C++ JIT, convolution, ROOT Team toy (`Vary`), TMVA | — | [`optional/`](optional/) | [`magic-gamma-hadron`](../gallery/magic-gamma-hadron.md), [`third_party/`](../third_party/) |
 
 ## How to start
 1. **Your own laptop with ROOT** is the default: guides in [`docs/`](../docs), environment `environment.yml`, root README for details.
@@ -27,9 +27,9 @@ The outcome of the lab module is **work done** or **work not yet submitted**. *W
 | 1 | A, B, C | **2 of 3**, your choice |
 | 2 | A, B, C | **2 of 3**, your choice |
 | 3 | A, B, C | **2 of 3**, your choice |
-| 4 | A, B | **both** A and B |
+| 4 | A1, A2, B | **A1**; A2 and B are optional |
 
-Total: **8 notebooks**. We work on all of them in class. At the start of each lab we look at the solutions of the previous one, and then they are published.
+Total: **7 notebooks** (2 + 2 + 2 + A1); A2 and B of Lab 4 are optional. We work on all of them in class. At the start of each lab we look at the solutions of the previous one, and then they are published.
 Each notebook must run top to bottom with every check at `PASS`. Upload them on **Virtuale**, one file per notebook. Notebooks of the same lab are independent: you can choose any two.
 
 ## Conventions

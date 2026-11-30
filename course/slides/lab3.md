@@ -61,7 +61,7 @@ The solutions are in the `solutions` branch: [`solutions/lab2/`](../solutions/la
 | 10:55 | Hands-on B: ModelConfig and hypothesis test |
 | 11:35 | **Break (10 min)** |
 | 11:45 | Talk C: correlated systematics |
-| 12:00 | Hands-on C: a real problem, OPERA |
+| 12:00 | Hands-on C: two channels, correlated background |
 | 12:40 | Open lab: finish a notebook, ask questions |
 | 12:55 | Wrap-up |
 
@@ -397,6 +397,6 @@ If the answer to the last one is "almost nothing", say it in your notebook: that
 **By Lab 4**
 1. Submit **2 of the 3** notebooks of [`lab3/`](../lab3/) (A, B, C: your choice) on **Virtuale**, every check `PASS`
 2. We look at the solutions of all three at the beginning of Lab 4
-3. Read the HistFactory section of the ROOT manual ([`root.cern/manual/roofit/`](https://root.cern/manual/roofit/)) and look at [`third_party/root-cpp-course-roofit/README.md`](../../third_party/root-cpp-course-roofit/README.md)
+3. Read the HistFactory section of the ROOT manual ([`root.cern/manual/roofit/`](https://root.cern/manual/roofit/)) and the introduction of [CERN-OPEN-2012-016](https://cds.cern.ch/record/1456844/files/CERN-OPEN-2012-016.pdf)
 
-**Next time:** HistFactory, the anatomy of a binned likelihood, RDataFrame `Vary`, and a TMVA demo.
+**Next time:** HistFactory, binned models from histograms, upper limits with $\text{CL}_s$.

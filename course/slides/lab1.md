@@ -26,7 +26,7 @@ G. Sirri · Hands-on sessions, 9:00–13:00
 | **1** | Data model, RooFit, fits | **2 of 3** notebooks (A, B, C) |
 | **2** | Likelihood, MINUIT, toys, nuisance parameters | **2 of 3** notebooks |
 | **3** | Systematics, RooStats, correlated uncertainties | **2 of 3** notebooks |
-| **4** | HistFactory, RDataFrame `Vary`, TMVA | **both** notebooks (A, B) |
+| **4** | HistFactory, binned models, CL$_s$ | **A1** (A2 and B optional) |
 
 - Labs are **two weeks apart**: finish your notebooks between labs
 - You choose which 2 of the 3 to submit. We work on **all** of them in class, and solutions are published for all

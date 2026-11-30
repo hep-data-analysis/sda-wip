@@ -7,7 +7,6 @@
 *How to use the scripts, survival phrases and pronunciation help: see `how-to-use-and-pronunciation-private.md`.*
 
 - Oggi è il lab più concettuale: tre idee (vincoli, RooStats, correlazioni). Rallenta nelle formule, accelera negli esercizi.
-- Il caso OPERA è reale ma la correlazione tra canali è un'ipotesi nostra: dillo chiaramente, non attribuirla alla collaborazione.
 
 ## New phrases for today
 
@@ -274,30 +273,28 @@ Chiudi con il link a Ex B4.
 
 ## 3:55 — Wrap-up (slide 28, 5 min)
 
-**SAY:** Let's finish. Today you learned three things. First, constraint terms and auxiliary measurements, and the global observables. Second, RooStats: the ModelConfig, the hypothesis test, the profile interval, and the Asimov formula. Third, correlated systematics, covariance, diagonalisation, and rank. \[PAUSE\] For Lab 4: submit two of the three notebooks on Virtuale. At the beginning of Lab 4, we look together at the solutions of all three. And read the HistFactory section in the ROOT manual. \[PAUSE\] **In Lab 4 we build a binned model with HistFactory, we use RDataFrame, and we finish with a demo of TMVA.** Thank you. See you in two weeks.
+**SAY:** Let's finish. Today you learned three things. First, constraint terms and auxiliary measurements, and the global observables. Second, RooStats: the ModelConfig, the hypothesis test, the profile interval, and the Asimov formula. Third, correlated systematics, covariance, diagonalisation, and rank. \[PAUSE\] For Lab 4: submit two of the three notebooks on Virtuale. At the beginning of Lab 4, we look together at the solutions of all three. And read the HistFactory section in the ROOT manual. \[PAUSE\] **In Lab 4 we build a binned model with HistFactory, we compute an upper limit with CLs, and we study a signal whose shape depends on the parameters.** Thank you. See you in two weeks.
 
-*IT: 3 cose, compiti (2 notebook su 3 su Virtuale, lettura HistFactory), anteprima Lab 4: HistFactory, RDataFrame, demo TMVA.*
+*IT: 3 cose, compiti (2 notebook su 3 su Virtuale, lettura HistFactory), anteprima Lab 4: HistFactory, CLs, forma del segnale dipendente dai parametri.*
 
 ---
 
 ## Emergency notes
 
 - **Late?** Skip B4 (the formula comparison) and shorten the CLs remark. Never skip Exercise C: it is the capstone.
-- **build\_opera fails or does not converge?** Say: Please widen the range of z, or start from mu equal to one. Use the solution notebook for the formula lines only.
 - **RooStats PLC returns strange numbers?** Check the global observables and the null parameters. Say: This is a role problem, not a physics problem.
-- **A student asks about the paper's 6.1 sigma?** Say: The paper uses the kinematic information of each candidate. We use only the counts, so we get less.
 
 ---
 
 ## Setup reminders (ROOT on the student laptops)
 
-**SAY (at the start, after the recap):** A short reminder. If ROOT is not working on your laptop, please use GitHub Codespaces in your browser. Today the notebooks are heavier: the RooStats calculators and the OPERA model need a minute to run. Please be patient, and please do not close the notebook while a cell is running. \[PAUSE\] When you finish, stop your codespace. It uses your free quota while it is running.
+**SAY (at the start, after the recap):** A short reminder. If ROOT is not working on your laptop, please use GitHub Codespaces in your browser. Today the notebooks are heavier: the RooStats calculators need a minute to run. Please be patient, and please do not close the notebook while a cell is running. \[PAUSE\] When you finish, stop your codespace. It uses your free quota while it is running.
 
-*IT: ricorda Codespaces come piano B; le celle RooStats/OPERA richiedono circa un minuto; fermare il codespace a fine lavoro.*
+*IT: ricorda Codespaces come piano B; le celle RooStats richiedono circa un minuto; fermare il codespace a fine lavoro.*
 
 **Notes for you:**
 
-- Exercise C (OPERA) builds a model with many nuisance parameters. On a 2-core codespace it can take a few minutes: tell the students before they start.
+- Exercise C builds a model with a few nuisance parameters; each RooStats call takes some seconds: tell the students before they start.
 - If a student sees a crash in RooStats on their own laptop, ask for the ROOT version. Compare it with the one in the Codespace, and suggest to continue in the Codespace.
 - Students working in Codespaces download the notebooks and upload them on Virtuale.
 

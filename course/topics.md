@@ -41,10 +41,10 @@ For each statistical **problem**: the **concept** that solves it, the **tool** (
 
 | Problem | Concept | Tool | Where |
 |---|---|---|---|
-| A model from simulated histograms | HistFactory: measurement, channel, sample, modifiers, template statistics | `Measurement`, `Channel`, `Sample` | [slides](slides/lab4.md) (Talk A), [Exercise A1](lab4/ex_A1.ipynb) |
-| Upper limit on a binned model | $\text{CL}_s$, expected limit | `HypoTestInverter`, `AsymptoticCalculator` | [slides](slides/lab4_cls.md), [Exercise A1](lab4/ex_A1.ipynb) |
-| A signal whose shape and rate depend on the parameters | template × analytic function, yield as a function of the parameters | `RooHistFunc`, `RooFormulaVar`, `RooWrapperPdf` | [Exercise A2](lab4/ex_A2.ipynb) |
-| A background normalisation shared by two regions | shared `NormFactor` | `AddNormFactor` | [Exercise B, optional](lab4/ex_B.ipynb) |
+| A model from simulated histograms | HistFactory: measurement, channel, sample, modifiers, template statistics | `Measurement`, `Channel`, `Sample` | [slides](slides/lab4.md) (Talk C), [Exercise](lab4/exercise.ipynb) |
+| Upper limit on a binned model | $\text{CL}_s$, expected limit | `HypoTestInverter`, `AsymptoticCalculator` | [slides](slides/lab4.md) (Talk B), [Exercise](lab4/exercise.ipynb) |
+| A signal whose shape and rate depend on the parameters | template × analytic function, yield as a function of the parameters | `RooHistFunc`, `RooFormulaVar`, `RooWrapperPdf` | [optional](lab4/optional_oscillations.ipynb) |
+| A background normalisation shared by two regions | shared `NormFactor` | `AddNormFactor` | [optional](lab4/optional_cms_h4l.ipynb) |
 | Systematic variations of a selection | variations of the columns of a dataframe | `RDataFrame`, `Vary` | [ROOT Team course](../third_party/root-cpp-course-roofit/README.md) (backup) |
 | Select signal events among many background events | classifier, ROC, working point, Asimov significance | TMVA | [slides](slides/optional_tmva.md), [demo](optional/tmva_magic_demo.ipynb) |
 

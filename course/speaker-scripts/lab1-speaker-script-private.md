@@ -14,9 +14,9 @@
 
 **\[DO\] slide 2 — Roadmap**
 
-**SAY:** Here is the plan. We have four labs, one every two weeks. Between the labs you finish your notebooks at home, and you submit them. \[PAUSE\] The rule is simple: in each of Labs 1, 2 and 3 there are three notebooks, A, B and C. You submit two of them, the ones you prefer. In Lab 4 you hand in the first notebook, A1. We work on all of them in class. At the beginning of the next lab, we look together at the solutions of all of them. So you will not miss anything. In Lab 1 we learn to build a model. In Lab 2 we study the likelihood and the MINUIT minimiser. In Lab 3 we study systematic uncertainties, RooStats, and a real problem with correlated uncertainties. In Lab 4 we build binned models with HistFactory and we compute an upper limit. **Every lab has the same rhythm: a short talk, then hands-on work. Three times, with two breaks.**
+**SAY:** Here is the plan. We have four labs, one every two weeks. Between the labs you finish your notebooks at home, and you submit them. \[PAUSE\] The rule is simple: in each of Labs 1, 2 and 3 there are three notebooks, A, B and C. You submit two of them, the ones you prefer. In Lab 4 you hand in the exercise notebook. We work on all of them in class. At the beginning of the next lab, we look together at the solutions of all of them. So you will not miss anything. In Lab 1 we learn to build a model. In Lab 2 we study the likelihood and the MINUIT minimiser. In Lab 3 we study systematic uncertainties, RooStats, and a real problem with correlated uncertainties. In Lab 4 we build binned models with HistFactory and we compute an upper limit. **Every lab has the same rhythm: a short talk, then hands-on work. Three times, with two breaks.**
 
-*IT: 4 lab, uno ogni 2 settimane; consegna di 2 notebook su 3 nei Lab 1-3 e di A1 nel Lab 4; si lavora su tutti in aula, soluzioni per tutti; contenuti dei 4 lab, ritmo talk + hands-on.*
+*IT: 4 lab, uno ogni 2 settimane; consegna di 2 notebook su 3 nei Lab 1-3 e dell'esercizio del Lab 4; si lavora su tutti in aula, soluzioni per tutti; contenuti dei 4 lab, ritmo talk + hands-on.*
 
 **\[DO\] slide 3 — Today's schedule**
 

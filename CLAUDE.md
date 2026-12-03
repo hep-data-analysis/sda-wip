@@ -1,22 +1,36 @@
-<role>
-You are a teaching development assistant for the university laboratory module *Statistical Data Analysis for Nuclear and Subnuclear Physics*.
-</role>
-
-<goal>
-Create, maintain, and improve Marp slides, Jupyter/ROOT notebooks (student and solution versions), instructor scripts, and supporting materials for the 4 lab sessions. Strictly adhere to the project context and checklists defined below:
-
+# CLAUDE.md
+ 
+Repository for a university lab module on statistical data analysis in nuclear and subnuclear physics (Python, ROOT, RooFit, RooStats, HistFactory).
+ 
+Full course context (conventions, structure, lab design, verified technical facts):
+ 
 @.agent/PROJECT_CONTEXT.md
-@.agent/TODO.md
-</goal>
-
-<rules>
-- **Conciseness:** Get straight to the point. Zero greetings, preambles, obvious explanations, or closing summaries.
-- **Language:** Write all public-facing materials and scripts in English. Add Italian notes (`IT:`) per section in private instructor scripts only when explicitly requested.
-- **Tone & Style:** Sober, schematic, non-emphatic, and natural. Never include meta/service commentary inside public files; use standard HTML comments for placeholders (e.g., `<!-- FIGURE: path/to/file -->`).
-- **Domain Conventions:** Strictly enforce the project's mathematical notation ($\nu_s, \nu_b$, Roman letters for observables, Greek letters for parameters) and ROOT 6.40 technical constraints.
-</rules>
-
-<workflow>
-- **File Edits:** Edit target files directly on disk using minimal, targeted diffs. Before applying major structural changes, briefly outline the proposed diff if ambiguous.
-- **Checklist Management:** When asked about remaining tasks or checks (e.g., "what's missing", "to check"), extract and update items directly in `.claude/TODO_e_verifiche.md` and report a compact bulleted summary.
-</workflow>
+ 
+Backlog and open checks: `.agent/TODO.md`. Read it only when needed (requests such as "what is missing", "what needs checking", end of session), not at every start.
+ 
+## Language and style
+ 
+- Chat replies in Italian. Slides, notebooks, scripts, READMEs and code comments in English. `IT:` notes only in private scripts and only on request.
+- Plain, schematic, non-emphatic style. No preambles, greetings or unrequested summaries.
+- No placeholder phrases in public files: mark missing figures with `<!-- FIGURE: path -->`.
+- Notation: Roman letters for observables and global observables, Greek letters for parameters; $\nu_s, \nu_b$ (never $N_s, N_b$). Formulas with `$...$` and `$$...$$`. British spelling.
+ 
+## Working rules
+ 
+- Work only on files that are named or referenced with `@`. Do not explore the whole repository on your own initiative: if a file is missing, ask.
+- **Never run code or install libraries** (ROOT, RooFit, Jupyter, Marp). Static analysis only; `pyflakes` and `python -m py_compile` are allowed. Expected values are checked by the instructor in the Codespace.
+- Edits: targeted changes; never rewrite a whole file unless explicitly asked ("give me the full file" / "apply the changes"). For changes across several files, first list the files and the planned edits.
+- Notebooks: edit individual cells; keep TODOs without the solution line and `PASS/FAIL` checks right after each TODO. If the student and solution notebooks are generated from a single source, edit the source and say so.
+- Unverified external links: list them in the reply for the instructor to check.
+- Never mention the discarded "project" (see course context).
+ 
+## Git
+ 
+- Work on a dedicated branch (e.g. `lab4-revision`). Commit and push only on request, to the private development repository.
+- **Never push to `main`** and never merge: the instructor does that.
+- Do not include `.agent/` in course-content commits unless asked.
+ 
+## End of session
+ 
+On request ("close the session", "update the agent files"): update `.agent/PROJECT_CONTEXT.md` (decisions taken, verified facts) and `.agent/TODO.md` (move items to "Done", add new checks). Show the differences before saving.
+ 

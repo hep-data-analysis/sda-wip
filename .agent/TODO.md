@@ -5,8 +5,6 @@
 
 ## Da controllare (Docente)
 - **Lab 4 (ramo `lab4-revision`, soluzione eseguita: 36/36 PASS con ROOT 6.40.04):**
-  - Merge su `main` dei commit successivi a `2c9d4ef`.
-  - Marp: impaginazione delle slide nuove o cambiate dopo `f811512`: 11 (ModelConfig), 13 (After the fit), 23 (standardizzazione con inversa), 24 (continuous → templates), 34 (Beyond + PDG).
   - Eseguire `exercise.ipynb` con i TODO riempiti (mai fatto); rivedere le tolleranze dei check con i numeri del contesto.
   - Interpolazione di default di `OverallSys`/`HistoSys` in ROOT 6.40 (lo script docente dice "esponenziale" per `OverallSys`): verificare; le slide non lo dicono di proposito.
   - `optional_oscillations` (convergenza, valori di partenza) e `optional_cms_h4l` (numeri di riferimento): mai eseguiti.
@@ -65,3 +63,4 @@
 - Lab 4, notebook: costanti `N_S, N_B, TAU`, struttura `RooSimultaneous` in cima, correzioni ROOT 6.40 (Z0, HistFactory API), domanda 3 della Part A su $\hat\epsilon$; opzionale CMS corretto ma non eseguito.
 - Lab 3: B1 corretta (`w.Import(pdf)`, `w.Import(data)`), B5 riscritta; soluzioni: MATRICOLA in A, risposte alle domande di A, note di C in inglese con i numeri eseguiti.
 - `environment.yml`: `root=6.40`. `CLAUDE.md`: regola di notazione (costanti in lettere romane). Contesto: due modi di introdurre le sistematiche (misura ausiliaria / vincolo esterno).
+- Merge di `lab4-revision` su `main` (`0a0a6f1`); margini Marp delle slide 11, 13, 23, 24, 34 controllati dal docente.

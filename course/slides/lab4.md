@@ -145,6 +145,24 @@ New: a nuisance parameter that changes a **shape**, not only a rate. As in Lab 3
 
 ---
 
+# ModelConfig: the roles for RooStats
+
+As in Lab 3 (Exercise B): the model does not change, `ModelConfig` tells RooStats what each variable is.
+
+| In the model | In the code | `ModelConfig` |
+|---|---|---|
+| SR × constraints, and CR | `pdf` (`RooSimultaneous`) | `SetPdf` |
+| $\mu$ | `mu` | `SetParametersOfInterest` |
+| $k_b$, $\epsilon$, $\lambda$ | `kb`, `eps`, `slope` | `SetNuisanceParameters` |
+| $m$ and the channel (SR or CR) | `m`, `chan` | `SetObservables` |
+| $a_\epsilon$, $a_\lambda$ | `glob_eps`, `glob_slope` | `SetGlobalObservables` |
+| $N_s$, $N_b$, $\tau$, $\sigma_\epsilon$, $\sigma_\lambda$, mass and width of the peak | constants | none |
+
+- The category is an **observable**: each event carries its channel, as it carries its mass
+- Global observables are **not** in the dataset: constant in the fit, generated again in toys
+
+---
+
 # Hands-on A (35 min)
 
 Notebook: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb), **Part A** (one notebook for the whole lab: Parts A, B, C)
@@ -153,7 +171,7 @@ Notebook: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb), **Part A** (on
 2. Control region: one channel with only the background yield (we write it together, 5 min)
 3. Constraints on $\epsilon$ and $\lambda$, with their global observables
 4. The SR model times the constraints, then `RooSimultaneous`: the full model
-5. Toy data, fit, plot (given), `ModelConfig`
+5. Toy data, fit, plot (given); workspace and `ModelConfig` (the roles above)
 
 Every step ends with `PASS` checks.
 

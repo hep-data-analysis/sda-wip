@@ -35,8 +35,8 @@ Toy Higgs-like search. Observable $m$. Signal: Gaussian, mean 125, width 3. Back
 | 9 | The model as an object | POI, nuisance parameters, observables, global observables | `RooWorkspace`, `ModelConfig` |
 | 10 | Hypothesis tests | $q_0$, $q_\mu$, Wilks, asymptotics, Asimov dataset | RooStats calculators |
 | 11 | Upper limits | CL$_s$ | `HypoTestInverter` |
-| 12 | Correlated parameters | covariance, diagonalisation | reparametrisation |
-| 13 | Standardisation and templates | $\alpha$ with $\text{Gauss}(0\,|\,\alpha,1)$ constraint, up/down interpolation, from continuous pdf to templates | the model rewritten in $\alpha$ |
+| 12 | Reparametrisation | same likelihood, new coordinates: signal strength $\mu$ (recalled from unit 3), diagonalisation, standardisation | `RooFormulaVar`, the model rewritten in $\alpha$ |
+| 13 | Templates | from continuous pdf to templates, up/down interpolation | templates at $\alpha = 0, \pm 1$ |
 | 14 | HistFactory | — | **H**: the same model; dictionary M ↔ R ↔ H; interpolation conventions |
 
 ## Running model by stage
@@ -59,11 +59,17 @@ $$\nu_s = \mu\,\epsilon\,N_s, \qquad \mathcal{L} \to \mathcal{L}\cdot \text{Gaus
 
 with $a_\epsilon = 1 \pm 0.10$, $a_\lambda = -0.030 \pm 0.005$.
 
-Unit 12–13 (decorrelated, standardised):
+Unit 12 (reparametrised):
 
 $$\epsilon = 1 + 0.10\,\alpha_{\rm eff}, \qquad \lambda = -0.030 + 0.005\,\alpha_{\rm shape}, \qquad \text{Gauss}(0\,|\,\alpha,1)$$
 
-Standardisation is not diagonalisation: if $\epsilon$ and $\lambda$ are correlated, diagonalisation of their covariance comes first.
+Unit 12 presents three reparametrisations, each with its own reason:
+
+- **Signal strength** $\mu$: notable values, $\mu = 0$ (no signal) and $\mu = 1$ (nominal). Already met in unit 3.
+- **Diagonalisation**: needed whenever parameters are correlated; the new parameters are independent.
+- **Standardisation**: useful when the parameter enters a Gaussian constraint; $\alpha = 0$ is the nominal value, $\alpha = \pm 1$ one standard deviation, and $\hat\alpha$ is the pull.
+
+Diagonalisation first, standardisation second; in the exercises they are one linear change of parameters, done once. The likelihood does not change, only its coordinates.
 
 Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $k_b$), `OverallSys` ($\alpha_{\rm eff}$), `HistoSys` ($\alpha_{\rm shape}$). The interpolation conventions of `OverallSys` and `HistoSys` differ from the analytic model: the price of the simplification, stated explicitly.
 
@@ -76,6 +82,5 @@ Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $k_b$
 
 ## Open points
 
-- Unit 12: diagonalisation as the bridge to standardisation (currently part of the covariance discussion of Lab 3).
 - Unit 1: whether the signal mean and width are parameters or fixed constants at the start.
 - $k_b$: a parameter written with a Roman letter, against the notation rule; keep (as in the current course) or rename.

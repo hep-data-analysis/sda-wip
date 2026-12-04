@@ -36,4 +36,4 @@ Each notebook must run top to bottom with every check at `PASS`. Upload them on 
 - Notebooks have `TODO` cells and **check cells** (`PASS`/`FAIL`). A FAIL stops the notebook.
 - Set `MATRICOLA` (your student ID) in the first cell: it seeds your toy data.
 - Slides are Markdown (Marp): view with the *Marp for VS Code* extension or `marp file.md --pdf`.
-- Solutions: we look at them at the start of the next lab, then they are published (branch `solutions`).
+- Solutions: we look at them at the start of the next lab, then they are published ([branch `solutions`](https://github.com/gabriele-sirri/statistical-data-analysis/tree/solutions/course/solutions)).

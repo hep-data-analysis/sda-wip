@@ -28,7 +28,7 @@ The outcome of the lab module is **work done** or **work not yet submitted**. *W
 | 1 | A, B, C | **2 of 3**, your choice |
 | 2 | A, B, C | **2 of 3**, your choice |
 | 3 | A, B, C | **2 of 3**, your choice |
-| 4 | A1, A2, B | **A1**; A2 and B are optional |
+| 4 | `exercise.ipynb` (Parts A, B, C) | **the exercise**; the optional notebooks are not required |
 
 Total: **7 notebooks** (2 + 2 + 2 + the Lab 4 exercise); the optional notebooks of Lab 4 are not required. We work on all of them in class. At the start of each lab we look at the solutions of the previous one, and then they are published.
 Each notebook must run top to bottom with every check at `PASS`. Upload them on **Virtuale**, one file per notebook. Notebooks of the same lab are independent: you can choose any two.

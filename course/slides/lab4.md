@@ -21,19 +21,23 @@ G. Sirri · Hands-on sessions, 9:15–13:00
 
 # Recap (5 minutes)
 
-1. Constraint term or auxiliary measurement: which one do you use, and when?
-2. A source of systematic uncertainty moves three channels. How many nuisance parameters do you need?
-3. Which tool for a discovery, which for an upper limit?
+Discuss in pairs, then we compare:
+
+1. Auxiliary measurement or constraint term: what is the difference, and when do you use each?
+2. In the on/off model, why is the control region a data channel and not a Gaussian constraint?
+3. What is a global observable? What happens to it in the fit, and in the toys?
+4. A source of systematic uncertainty moves three channels. How many nuisance parameters do you need?
 
 ---
 
 # Recap: answers
 
-1. **Auxiliary measurement**: you have the control data, use it. **Constraint term**: you only have its result ($b_0\pm\sigma_b$)
-2. **One** nuisance parameter if the source is fully correlated across the channels. In general, the number of nuisance parameters is the **rank** of the covariance matrix
-3. **Discovery**: the $p$-value of the background-only hypothesis. **Upper limit**: $\text{CL}_s$, with `HypoTestInverter`
+1. **Auxiliary measurement**: you have the control data, write its likelihood. **Constraint term**: you only have its result ($b_0\pm\sigma_b$), e.g. $\text{Gauss}(b_0\,|\,\beta,\sigma_b)$. The second approximates the first
+2. The CR contains **observed counts**: $\text{Pois}(n_{\rm off}\,|\,\tau\beta)$ is part of the data. The Gaussian is good only for large $n_{\rm off}$: with few counts it **overstates the significance**
+3. $a_j$ (e.g. $b_0$): a **proxy** for an auxiliary measurement we did not perform, taken from an external result. **Constant** in the fit (`GlobalObservables`), **re-generated** with the data in toys (`SetGlobalObservables`)
+4. **One** if the source is fully correlated across the channels. In general, the **rank** of the covariance matrix: $\Sigma=AA^T$, one $\theta_k$ per non-zero eigenvalue
 
-Today: the same ideas with **distributions**, then with **histograms**.
+Today: the same ideas in a model of **event distributions** (unbinned), then of **binned templates** (histograms); and, new, **upper limits** with $\text{CL}_s$.
 
 ---
 
@@ -41,9 +45,11 @@ Today: the same ideas with **distributions**, then with **histograms**.
 
 The solutions are in the `solutions` branch: [`solutions/lab3/`](../solutions/lab3), from today.
 
-- **[A](../solutions/lab3/ex_A_solution.ipynb)**: on/off with a Gaussian constraint, and the significance (A1, A2)
-- **[B](../solutions/lab3/ex_B_solution.ipynb)**: `ModelConfig`, intervals, and the significance of the background-only hypothesis (B1–B3)
-- **[C](../solutions/lab3/ex_C_solution.ipynb)**: two channels with correlated background: covariance, diagonalisation, rank (C1–C3)
+- **[A](../solutions/lab3/ex_A_solution.ipynb) — On/off with a Gaussian constraint**: the auxiliary Poisson measurement against its Gaussian approximation, and why they differ for a control region with few counts (A1, A2)
+- **[B](../solutions/lab3/ex_B_solution.ipynb) — `ModelConfig` and hypothesis test**: POI, nuisance parameters, observables, global observables; reading the interval and the test of the background-only hypothesis (B1–B3)
+- **[C](../solutions/lab3/ex_C_solution.ipynb) — Correlated systematics**: from the covariance matrix to its rank and to the independent nuisance parameters of the model (C1–C3)
+
+Goal: clear the open questions before moving from counting models to shape models.
 
 ---
 
@@ -63,8 +69,6 @@ The solutions are in the `solutions` branch: [`solutions/lab3/`](../solutions/la
 | 12:40 | What next |
 | 12:50 | Feedback questionnaire |
 
-One notebook, three parts: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb).
-
 ---
 
 <!-- _class: lead -->
@@ -75,23 +79,26 @@ One notebook, three parts: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb
 
 # From counts to distributions
 
-Lab 3: counts and constraints. Today each event has a mass $m$, and the model describes **how many** events and **where** they are:
+In Lab 3 the data were **counts**. Today each event has a measured invariant mass $m$: the model predicts the **number of events** and their **distribution in $m$**:
 
 $$L(\mu,\vec\theta)=\underbrace{\text{Pois}\big(n\,|\,\nu(\mu,\vec\theta)\big)\prod_{i=1}^{n} f(m_i\,|\,\mu,\vec\theta)}_{\text{extended likelihood (Lab 1)}}\;\times\;\underbrace{\prod_j c_j(a_j\,|\,\theta_j)}_{\text{constraints (Lab 3)}}$$
 
 - $\nu$: expected number of events; $f$: normalised shape
-- $a_j$: global observables, the results of the auxiliary measurements
-- Nothing new in the statistics: the new part is how to **write** this model when there are several regions
+- $a_j$: global observables, fixed numbers that stand for an auxiliary measurement we did not perform: they come from an external result (constraint terms, Lab 3)
+- Today: put the extended likelihood (Lab 1) and the constraints (Lab 3) in **one** model with a signal region and a control region
 
 ---
 
 # The signal region
 
-Signal: Gaussian at 125 GeV, width 3 GeV. Background: exponential with slope $\lambda$. $m\in[100,160]$ GeV.
+A **toy example**, Higgs-like: a peak over a falling background. $m\in[100,160]$ GeV.
+Signal: Gaussian at 125 GeV, width 3 GeV. Background: exponential with slope $\lambda$.
 
-$$\nu_s=100\,\mu\,\epsilon,\qquad \nu_b=2000\,k_b,\qquad \nu f(m)=\nu_s f_s(m)+\nu_b f_b(m\,|\,\lambda)$$
+$$\nu_s=\mu\,\epsilon\,N_s,\qquad \nu_b=k_b\,N_b,\qquad \nu f(m)=\nu_s f_s(m)+\nu_b f_b(m\,|\,\lambda)$$
 
-- $\mu$: signal strength, the **parameter of interest**
+- $N_s=100$, $N_b=2000$: **nominal** signal and background yields in the SR (constants)
+- $\mu$: signal strength, the **parameter of interest**: $\mu=0$ background only, $\mu=1$ nominal signal
+- $k_b$: background normalisation, **free** (floating) nuisance parameter, nominal 1; the data fix it
 - $\epsilon$: signal efficiency (nominal 1); $\lambda$: background slope (nominal $-0.030$ GeV$^{-1}$)
 - `RooAddPdf` with one yield per component: an extended model, as in Lab 1
 
@@ -101,24 +108,24 @@ $$\nu_s=100\,\mu\,\epsilon,\qquad \nu_b=2000\,k_b,\qquad \nu f(m)=\nu_s f_s(m)+\
 
 # The control region is a second channel
 
-The background normalisation $k_b$ is measured in a **control region** (CR): background only, $\nu_{\rm CR}=0.25\times2000\,k_b$. It is the on/off problem of Lab 2:
+$k_b$ is measured in a **control region** (CR): background only, $\nu_{\rm CR}=\tau\,k_b N_b$, with $\tau=0.25$ (CR/SR background ratio). It is the on/off problem of Lab 2:
 
-$$L=\underbrace{\text{Pois}(n_{\rm SR}\,|\,\nu_s+\nu_b)\prod_i f(m_i)}_{\text{SR: events with their mass}}\;\times\;\underbrace{\text{Pois}(n_{\rm CR}\,|\,0.25\,\nu_b)}_{\text{CR: one count}}\;\times\;\text{constraints}$$
+$$L=\underbrace{\text{Pois}(n_{\rm SR}\,|\,\nu_s+\nu_b)\prod_i f(m_i)}_{\text{SR: events with their mass}}\;\times\;\underbrace{\text{Pois}(n_{\rm CR}\,|\,\tau\,\nu_b)}_{\text{CR: one count}}\;\times\;\text{constraints}$$
 
 - The CR contains **data**: it is a channel, not a constraint added by hand
 - The **same** $k_b$ in both channels links them
 - In RooFit: a `RooCategory` labels each event (SR or CR), and `RooSimultaneous` uses the model of its channel
 
 ```
-RooSimultaneous ── "SR" → RooAddPdf(signal + background)   ┐
-                └─ "CR" → RooAddPdf(flat, one yield)        ┘ same kb
+RooSimultaneous ── "SR" → RooProdPdf(RooAddPdf(signal + background), constraints)   ┐
+                └─ "CR" → RooAddPdf(flat, one yield)                                  ┘ same kb
 ```
 
 ---
 
 # Constraints: as in Lab 3
 
-The efficiency and the slope are known from auxiliary measurements:
+The efficiency and the slope are known from external results: constraint terms, with global observables $a_\epsilon$, $a_\lambda$:
 
 $$c_\epsilon=\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon),\quad a_\epsilon=1,\ \sigma_\epsilon=0.10\qquad\qquad c_\lambda=\text{Gauss}(a_\lambda\,|\,\lambda,\sigma_\lambda),\quad a_\lambda=-0.030,\ \sigma_\lambda=0.005$$
 
@@ -129,18 +136,18 @@ $$c_\epsilon=\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon),\quad a_\epsi
 | $\epsilon$ | nuisance (rate of the signal) | constrained by $c_\epsilon$ |
 | $\lambda$ | nuisance (**shape** of the background) | constrained by $c_\lambda$ |
 
-New: a nuisance parameter that changes a **shape**, not only a rate. The likelihood is the same as in Lab 3: `RooProdPdf` of `RooSimultaneous` and the two constraints, with `GlobalObservables` in the fit.
+New: a nuisance parameter that changes a **shape**, not only a rate. As in Lab 3, the constraints multiply the model (`RooProdPdf`): here the SR model, **once**, with `RooSimultaneous` on top (the structure HistFactory builds) and `GlobalObservables` in the fit.
 
 ---
 
 # Hands-on A (35 min)
 
-Notebook: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb), **Part A**
+Notebook: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb), **Part A** (one notebook for the whole lab: Parts A, B, C)
 
 1. Signal and background in the SR: yields that depend on the parameters, `RooAddPdf`
 2. Control region: one channel with only the background yield (we write it together, 5 min)
 3. Constraints on $\epsilon$ and $\lambda$, with their global observables
-4. `RooSimultaneous` times the constraints: the full model
+4. The SR model times the constraints, then `RooSimultaneous`: the full model
 5. Toy data, fit, plot (given), `ModelConfig`
 
 Every step ends with `PASS` checks.
@@ -156,7 +163,7 @@ Every step ends with `PASS` checks.
 
 **RooFit**
 - `RooCategory` + `RooSimultaneous`: one model per channel, one dataset with the channel index (`Index`, `Import`)
-- `RooProdPdf(RooSimultaneous, constraints)` and `GlobalObservables(...)` in `fitTo`
+- `RooSimultaneous` on top, the constraints in one channel (`RooProdPdf`), `GlobalObservables(...)` in `fitTo`
 - `ModelConfig`: the category is an **observable**, together with $m$
 
 ---
@@ -179,6 +186,7 @@ The workspace and its `ModelConfig` (Lab 3) feed the same tools:
 
 - `AsymptoticCalculator` needs two `ModelConfig`s with a **snapshot** of $\mu$: $\mu=1$ (S+B) and $\mu=0$ (B)
 - **The order of the arguments is inverted** between discovery and limit: for the limit, the null hypothesis is S+B
+- The test statistic changes too: `SetOneSidedDiscovery(True)` ($q_0$) for discovery, `SetOneSided(True)` ($q_\mu$) for the limit
 
 ---
 
@@ -221,7 +229,7 @@ Notebook, **Part B**: one cell, already written. Run it (about a minute) and ans
 
 **RooStats**
 - `ModelConfig` + snapshots of $\mu$: the input of every calculator
-- `ProfileLikelihoodCalculator`, `AsymptoticCalculator`, `HypoTestInverter` with `UseCLs(True)` and `SetFixedScan`
+- `ProfileLikelihoodCalculator`, `AsymptoticCalculator` (`SetOneSidedDiscovery` or `SetOneSided`), `HypoTestInverter` with `UseCLs(True)` and `SetFixedScan`
 - `HypoTestInverterPlot(...).Draw("2CL")`: observed, expected and bands
 
 ---
@@ -333,7 +341,7 @@ $$L=\prod_{c,b}\text{Pois}(n_{cb}\,|\,\nu_{cb})\prod_p c_p(a_p\,|\,\alpha_p),\qq
 | $\gamma_{cb}$ | `StatError` | finite MC statistics, per bin | Poisson | none (optional) |
 
 - Same name in two channels = **same parameter**: `kb` in SR and CR is the control region
-- The CR is a channel with **one bin**: template $0.25\times2000$, data $n_{\rm CR}$
+- The CR is a channel with **one bin**: template $\tau N_b$, data $n_{\rm CR}$
 - The constraints are built by HistFactory: `alpha_eff`, `alpha_shape`
 
 ---

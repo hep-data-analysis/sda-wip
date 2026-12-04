@@ -11,8 +11,8 @@
 - Message to repeat (slides 14, 19, 28, 31): **RooFit, RooStats and HistFactory are the engines under the statistical frameworks of the LHC experiments**; for this reason they are developed and tested continuously.
 - Submission: **`exercise.ipynb`, Parts A, B and C**, on Virtuale. Everything marked *optional* is not required: the optional notebooks (`optional_oscillations`, `optional_cms_h4l`), the binned fit, the questions on `StatError`.
 - 12:50–13:00: **feedback questionnaire**. The teaching activities end at 12:50.
-- Before the lab: run `exercise_solution.ipynb` from the top in the Codespace, and `slides/img/make_lab4_figures.py` from its folder; then uncomment the three `<!-- FIGURE: ... -->` lines in `lab4.md`. Delicate points: `RooSimultaneous` with `Index`/`Import`; the order of the arguments of the calculators; the HistFactory names `channelCat`, `obs_x_SR` (comparison plot, C.4). The tolerances of the checks (0.5σ, 15 %, 0.5 on $\alpha$, 0.1, 0.3) are provisional. The numbers in this script are marked "to verify".
-- Notation: the slope is $\lambda$ (code: `slope`); the global observables are $a_\epsilon$, $a_\lambda$ (code: `glob_eps`, `glob_slope`). In HistFactory: `alpha_eff`, `alpha_shape`.
+- Before the lab: run `exercise_solution.ipynb` from the top in the Codespace, and `slides/img/make_lab4_figures.py` from its folder; then uncomment the three `<!-- FIGURE: ... -->` lines in `lab4.md`. Delicate points: `RooSimultaneous` with `Index`/`Import`; `RooSimultaneous` **on top**, the constraints inside the SR channel; the order of the arguments of the calculators, and `SetOneSidedDiscovery` (discovery) against `SetOneSided` (limit); the HistFactory names `channelCat`, `obs_x_SR` (comparison plot, C.4). The solution was run with ROOT 6.40.04 (seeds 12345, 777, 2024): all 36 checks PASS; the numbers below come from these runs.
+- Notation: nominal yields $N_s=100$, $N_b=2000$, CR/SR ratio $\tau=0.25$ (code: `N_S`, `N_B`, `TAU`). The slope is $\lambda$ (code: `slope`); the global observables are $a_\epsilon$, $a_\lambda$ (code: `glob_eps`, `glob_slope`). In HistFactory: `alpha_eff`, `alpha_shape`.
 - Words to add to the pronunciation file: snapshot = SNAP-shot, asymptotic = ass-im-TOT-ik, standardised = STAN-dar-dized, Barlow = BAR-low, Beeston = BEE-stun.
 
 ## New phrases for today
@@ -38,17 +38,18 @@
 
 **\[DO\] slide 2 — Recap**
 
-**SAY:** Three short questions. Please answer in pairs, for two minutes. One: constraint term, or auxiliary measurement. Which one do you use, and when? Two: one source of systematic uncertainty moves three channels. How many nuisance parameters do you need? Three: which tool for a discovery, which for an upper limit?
+**SAY:** Four short questions, all on Lab 3. Please discuss in pairs, for two minutes, then we compare. One: auxiliary measurement or constraint term. What is the difference, and when do you use each? Two: in the on/off model, why is the control region a data channel, and not a Gaussian constraint? Three: what is a global observable? What happens to it in the fit, and in the toys? Four: one source of systematic uncertainty moves three channels. How many nuisance parameters do you need?
 
 **Expected answers:**
 
-1. Measurement if you have the control data; constraint if you only have its result.
-2. One: a fully correlated source needs one nuisance parameter. In general, the rank of the covariance matrix.
-3. Discovery: p-value of the background-only hypothesis. Upper limit: CLs, with the HypoTestInverter.
+1. Measurement if you have the control data: you write its likelihood. Constraint if you only have its result: a Gaussian around the parameter. The second approximates the first.
+2. The control region has observed counts: its Poisson is part of the data. The Gaussian is good only for many counts; with few counts it overstates the significance.
+3. A fixed number that stands for an auxiliary measurement we did not perform: it comes from an external result. Constant in the fit, re-generated in the toys.
+4. One: a fully correlated source needs one nuisance parameter. In general, the rank of the covariance matrix.
 
 **\[DO\] slide 3 — Recap: answers (3 min)**
 
-**SAY:** Here are the answers. \[PAUSE\] One: the auxiliary measurement when you have the control data, the constraint term when you only have its result. Two: one nuisance parameter if the source is fully correlated; in general, the rank of the covariance matrix. Three: a discovery is the p-value of the background-only hypothesis, an upper limit is CLs. **Today: the same ideas, first with distributions, then with histograms.**
+**SAY:** Here are the answers. \[PAUSE\] One: the auxiliary measurement when you have the control data, the constraint term when you only have its result. Two: the control region contains counts, so it is part of the data; the Gaussian is only an approximation, and with few counts it is too optimistic. Three: a global observable is a proxy for an auxiliary measurement we did not do. It is constant in the fit, and it is thrown again in each toy. Four: one nuisance parameter if the source is fully correlated; in general, the rank of the covariance matrix. \[PAUSE\] **Today: the same ideas, first in a model of event distributions, then with binned templates, histograms. And one new thing: upper limits with CLs.**
 
 **\[DO\] slide 4 — Solutions of Lab 3 (15 min)**
 
@@ -58,6 +59,7 @@
 - **Exercise B (5 min).** B1: the workspace and the ModelConfig. B3: the significance of the background-only hypothesis. **Ask:** what is in a ModelConfig? **Expected:** the parameters of interest, the nuisance parameters, the observables, and the global observables.
 - **Exercise C (6 min).** Two channels: C1 covariance and diagonalisation, C3 the scan of the correlation. **Ask:** how many nuisance parameters for rho equal to one? **Expected:** one, the rank of the covariance matrix.
 - If a student asks for another cell, show it. The solutions are in the solutions branch, from today.
+- **Close (SAY):** The goal is to clear the open questions now, before we move from counting models to shape models.
 
 **\[DO\] slide 5 — Schedule**
 
@@ -71,21 +73,21 @@
 
 **\[DO\] slide 7 — From counts to distributions**
 
-**SAY:** In Lab 3 we had counts and constraints. Today each event has a mass. \[PAUSE\] The likelihood is the extended likelihood of Lab 1: a Poisson for the number of events, times the density of each event. Times the constraints of Lab 3. \[PAUSE\] **There is nothing new in the statistics. The new part is how to write this model when there are several regions.**
+**SAY:** In Lab 3 the data were counts. Today each event has a measured invariant mass, m. The model predicts two things: the number of events, and their distribution in m. \[PAUSE\] The likelihood is the extended likelihood of Lab 1: a Poisson for the number of events, times the density of each event. Times the constraints of Lab 3. The a j are the global observables: fixed numbers that stand for an auxiliary measurement we did not perform. \[PAUSE\] **Today we put these two pieces in one model, with a signal region and a control region.**
 
-*IT: verosimiglianza estesa (Lab 1) × vincoli (Lab 3); nulla di nuovo nella statistica, il nuovo è scrivere il modello con più regioni.*
+*IT: Lab 3 = conteggi; oggi ogni evento ha una massa: il modello predice quanti eventi e come sono distribuiti in m; verosimiglianza estesa (Lab 1) × vincoli (Lab 3); a_j = proxy di una misura ausiliaria non fatta; oggi un solo modello con SR e CR.*
 
 **\[DO\] slide 8 — The signal region**
 
-**SAY:** The signal region. A Gaussian peak at 125 GeV, on an exponential background. \[PAUSE\] The yields are formulas. The signal: one hundred, times mu, times the efficiency epsilon. The background: two thousand, times k b. The shape of the background depends on its slope, lambda. \[PAUSE\] Mu is the parameter of interest. Epsilon and lambda are nuisance parameters, known from other measurements. **In RooFit: a RooAddPdf with one yield for each component. This is Lab 1.**
+**SAY:** The signal region. **This is a toy example**, Higgs-like: a Gaussian peak at 125 GeV, on a falling exponential background. \[PAUSE\] The yields are formulas. The signal: mu, times the efficiency epsilon, times N s. The background: k b times N b. N s and N b are constants: the nominal yields, one hundred and two thousand. The shape of the background depends on its slope, lambda. \[PAUSE\] Mu is the signal strength, the parameter of interest: mu equal to zero is background only, mu equal to one is the nominal signal. K b is the background normalisation: a free nuisance parameter, nominal one; the data fix it. Epsilon and lambda are nuisance parameters, known from external results. **In RooFit: a RooAddPdf with one yield for each component. This is Lab 1.**
 
-*IT: picco gaussiano su fondo esponenziale; ν_s = 100 μ ε, ν_b = 2000 k_b; pendenza λ; RooAddPdf con due yield come nel Lab 1.*
+*IT: esempio giocattolo; ν_s = μ ε N_s, ν_b = k_b N_b, con N_s = 100, N_b = 2000 costanti; μ = 0 solo fondo, μ = 1 segnale nominale; k_b libero (nominale 1); pendenza λ; RooAddPdf con due yield come nel Lab 1.*
 
 *(If the figure is in: point at the background, red dashed, and at the peak.)*
 
 **\[DO\] slide 9 — The control region is a second channel**
 
-**SAY:** How do we know k b? From a control region: a region with only background. Its expected count is a quarter of the background of the signal region. This is the on/off problem of Lab 2. \[PAUSE\] Look at the likelihood. The signal region: events with their mass. The control region: one count. **The same k b in both. This is what links them.** \[PAUSE\] **The control region contains data. It is a channel, not a constraint added by hand.** \[PAUSE\] In RooFit, each event gets a label: SR or CR. This label is a RooCategory. RooSimultaneous takes one model for each label, and uses for each event the model of its channel.
+**SAY:** How do we know k b? From a control region: a region with only background. Its expected count is tau times k b times N b: tau is zero point twenty-five, a quarter of the background of the signal region. This is the on/off problem of Lab 2, with the same tau. \[PAUSE\] Look at the likelihood. The signal region: events with their mass. The control region: one count. **The same k b in both. This is what links them.** \[PAUSE\] **The control region contains data. It is a channel, not a constraint added by hand.** \[PAUSE\] In RooFit, each event gets a label: SR or CR. This label is a RooCategory. RooSimultaneous takes one model for each label, and uses for each event the model of its channel.
 
 *IT: CR = on/off del Lab 2; contiene dati: è un canale, non un vincolo aggiunto a mano; stesso k_b; RooCategory + RooSimultaneous.*
 
@@ -93,9 +95,9 @@
 
 **\[DO\] slide 10 — Constraints: as in Lab 3**
 
-**SAY:** The efficiency and the slope come from auxiliary measurements. As in Lab 3: a Gaussian of the global observable, around the parameter. The efficiency is one, plus or minus ten percent. The slope is minus zero point zero three, plus or minus zero point zero zero five. \[PAUSE\] Look at the table. Mu: free, the parameter of interest. K b: free, measured by the control region. Epsilon: constrained, it changes the rate of the signal. **Lambda: constrained, and it changes the shape of the background. This is the new point: a nuisance parameter that changes a shape. It is constrained in the same way.**
+**SAY:** The efficiency and the slope are known from external results. As in Lab 3: constraint terms, a Gaussian of the global observable, around the parameter. The efficiency is one, plus or minus ten percent. The slope is minus zero point zero three, plus or minus zero point zero zero five. \[PAUSE\] Look at the table. Mu: free, the parameter of interest. K b: free, measured by the control region. Epsilon: constrained, it changes the rate of the signal. **Lambda: constrained, and it changes the shape of the background. This is the new point: a nuisance parameter that changes a shape. It is constrained in the same way.** \[PAUSE\] In RooFit, the constraints multiply the model of the signal region, once. RooSimultaneous stays on top. This is also the structure that HistFactory builds.
 
-*IT: vincoli gaussiani come nel Lab 3, sui parametri fisici ε e λ; novità: λ cambia una forma; il vincolo è identico.*
+*IT: vincoli gaussiani come nel Lab 3, da risultati esterni, sui parametri fisici ε e λ; novità: λ cambia una forma; il vincolo è identico; i vincoli moltiplicano il modello della SR, una volta; RooSimultaneous in cima, come in HistFactory.*
 
 ---
 
@@ -103,11 +105,11 @@
 
 **\[DO\]** Open `exercise.ipynb`. Run the setup cell, A.1, and the solution of A.2 from your copy, or skip A.2 on the screen. Open A.3. Write the two lines on the screen. Students may follow, but it is not required.
 
-**SAY:** Look at A.1: the observable m, mu, k b, epsilon, the slope. The ranges are for the minimiser. \[PAUSE\] A.2 is your work: the signal region, as in Lab 1. \[PAUSE\] Now the control region, A.3. A flat pdf: no shape information, only the count matters. **The yield: zero point twenty-five, times two thousand, times k b. The same k b as in the signal region.** \[PAUSE\] Then a RooAddPdf with one pdf and one yield. It is extended. There is also RooExtendPdf, which does the same for one component; we do not need it.
+**SAY:** Look at A.1: the observable m, mu, k b, epsilon, the slope. The ranges are for the minimiser. \[PAUSE\] A.2 is your work: the signal region, as in Lab 1. \[PAUSE\] Now the control region, A.3. A flat pdf: no shape information, only the count matters. **The yield: TAU, times N B, times k b. The same k b as in the signal region.** The constant goes into the formula string with an f-string. \[PAUSE\] Then a RooAddPdf with one pdf and one yield. It is extended. There is also RooExtendPdf, which does the same for one component; we do not need it.
 
-*IT: scrivi dal vivo `ncr = RooFormulaVar("ncr", "@0*500.0", RooArgList(kb))` e `model_cr = RooAddPdf("model_cr", "model_cr", RooArgList(flat), RooArgList(ncr))`. Stesso kb = legame fra i canali.*
+*IT: scrivi dal vivo `ncr = RooFormulaVar("ncr", f"{TAU * N_B}*@0", RooArgList(kb))` e `model_cr = RooAddPdf("model_cr", "model_cr", RooArgList(flat), RooArgList(ncr))`. Stesso kb = legame fra i canali.*
 
-**Expected:** the checks of A.3 say PASS (CR yield 500, depends on `kb`).
+**Expected:** the checks of A.3 say PASS (CR yield `TAU * N_B` = 500, depends on `kb`).
 
 ---
 
@@ -123,8 +125,8 @@
 
 - A.2: the names of the RooFit objects must be `nsig`, `sig`, `bkg`... later cells use them (`Components("bkg")`).
 - A.4: `RooGaussian(name, title, x, mean, sigma)`: x is the global observable, the mean is the parameter. (The Gaussian is symmetric: swapped arguments give the same number, but not the same meaning.)
-- A.5: `model.addPdf(model_sr, "SR")`: the label must be the one of the category.
-- A.6: does the fit converge? Is the error on k b small? Why? (The CR has 500 events.)
+- A.5: first `model_sr_c` = SR model times the two constraints, then `pdf.addPdf(model_sr_c, "SR")` and `pdf.addPdf(model_cr, "CR")`: the label must be the one of the category. Why the constraints in one channel only? (In both, they would be counted twice.)
+- A.6: does the fit converge? Is the error on k b small? Why? (The CR has 500 events: $\sigma_{k_b}\approx0.02$.) Seed 12345 gives $\hat\mu=0.63\pm0.23$; other seeds 1.00, 1.05.
 - A.7: why is the category an observable? (Each event carries its channel; RooStats needs it to generate toys.)
 
 **If they are late (after 25 min):** give the solution of A.2 on the screen. It is Lab 1.
@@ -133,7 +135,7 @@
 
 **\[DO\] slide 12 — Key Takeaways A (1 min)**
 
-**SAY:** Three points. A shape model says how many events and where. A control region is a channel with data. A nuisance parameter can change a shape. And for RooFit: the category, RooSimultaneous, and the constraints in a RooProdPdf.
+**SAY:** Three points. A shape model says how many events and where. A control region is a channel with data. A nuisance parameter can change a shape. And for RooFit: the category, RooSimultaneous on top, and the constraints in a RooProdPdf with the model of the signal region.
 
 ---
 
@@ -149,9 +151,9 @@
 
 **\[DO\] slide 14 — Three questions, three calculators**
 
-**SAY:** We have a model and data. Now we ask three questions. \[PAUSE\] What is mu? An interval: the ProfileLikelihoodCalculator. Is there a signal? The significance of mu equal to zero: the profile likelihood again, or the AsymptoticCalculator. How large can mu be? An upper limit with CLs: the HypoTestInverter. \[PAUSE\] The asymptotic calculator needs two ModelConfigs, with a snapshot of mu: mu equal to one, signal plus background; mu equal to zero, background only. **And the order of the arguments is inverted between discovery and limit. For the limit, the null hypothesis is signal plus background.** \[PAUSE\] These are the same tools that the LHC experiments run on their models.
+**SAY:** We have a model and data. Now we ask three questions. \[PAUSE\] What is mu? An interval: the ProfileLikelihoodCalculator. Is there a signal? The significance of mu equal to zero: the profile likelihood again, or the AsymptoticCalculator. How large can mu be? An upper limit with CLs: the HypoTestInverter. \[PAUSE\] The asymptotic calculator needs two ModelConfigs, with a snapshot of mu: mu equal to one, signal plus background; mu equal to zero, background only. **And the order of the arguments is inverted between discovery and limit. For the limit, the null hypothesis is signal plus background.** The test statistic changes too: q zero for the discovery, SetOneSidedDiscovery; q mu for the limit, SetOneSided. \[PAUSE\] These are the same tools that the LHC experiments run on their models.
 
-*IT: tre domande, tre calcolatori; snapshot di μ; ordine invertito: per il limite l'ipotesi nulla è S+B; stessi strumenti degli esperimenti LHC.*
+*IT: tre domande, tre calcolatori; snapshot di μ; ordine invertito: per il limite l'ipotesi nulla è S+B; statistica: q_0 (SetOneSidedDiscovery) per la scoperta, q_μ (SetOneSided) per il limite; stessi strumenti degli esperimenti LHC.*
 
 **\[DO\] slide 15 — Why CLs (optional: can be skipped)**
 
@@ -169,10 +171,11 @@
 
 **SAY:** Part B. The cell is written: run it. It takes about a minute. \[PAUSE\] Then read the output and answer the four questions. \[PAUSE\] **The cell is in sequence, line by line, no functions: in Part C you will copy it and change only the names.**
 
-**Expected (to verify on your machine):** interval around $\hat\mu\approx1$; $Z_0$ of several sigma, the two values within a few tenths; observed limit above the expected one.
+**Expected (ROOT 6.40, depends on the seed):** seed 12345: interval [0.40, 0.87], $Z_0=2.92$, limit observed 1.04, expected 0.44. Other seeds: $\hat\mu\approx1$, $Z_0\approx4.5$, observed limit about 1.5. The two $Z_0$ are equal: both use $q_0$ and the asymptotic formula. Expected limit always about 0.45.
 
 **While walking around:**
 
+- Question 2: why are the two $Z_0$ equal? (Same test statistic $q_0$, same asymptotic formula $Z_0=\sqrt{q_0}$.)
 - Question 3: why is the observed limit above the expected one? (The data contain a signal.)
 - Question 4: `inv.SetConfidenceLevel(0.90)`.
 - If the scan is slow: wait. If it fails, check that A.7 has run without FAIL.
@@ -255,7 +258,7 @@
 
 - C.2: are the integrals of up and down the same as the nominal? Why? (Pure shape variation.)
 - C.3: `kb` in the CR with **the same name and range** as in the SR.
-- C.3: `HistoSys`: low = down template, high = up template.
+- C.3: `HistoSys`: `hs = HF.HistoSys()`, then `hs.SetName("shape")` (the constructor takes no name); low = down template, high = up template.
 - After C.3: three nuisance parameters. With four, `kb` is not shared: a different name in the CR.
 - What did HistFactory create that you did not write? (`alpha_eff`, `alpha_shape`, their global observables `nom_alpha_*` and the constraints.)
 
@@ -273,7 +276,7 @@
 
 *IT: conversione ε, λ → α (con errori); tabella e plot; calcolatori sul modello HistFactory; stessa verosimiglianza? perché non identici?*
 
-**Expected (to verify on your machine):** $\hat\mu$, $\hat k_b$ within half a sigma; errors within 15 %, slightly larger in HistFactory; $\hat\alpha$ within 0.5; interval, $Z_0$ and limits close.
+**Expected (ROOT 6.40, seed 12345):** $\hat\mu$ 0.629 ± 0.231 (analytic) against 0.634 ± 0.232 (HistFactory); $\hat k_b$ 0.986 ± 0.022 in both; $\hat\alpha_{\rm shape}$ 0.225 against 0.226; interval [0.40, 0.87] against [0.41, 0.88]; $Z_0$ 2.92 against 2.96; limit 1.04 against 1.06, expected 0.44 in both. Differences of a few hundredths, also in $\hat\mu$ with other seeds.
 
 **While walking around:**
 
@@ -329,10 +332,11 @@
 
 - **Running late?** In the talks, skip the slides marked "optional" (15, 22, 29, 30). In Part A, give the solution of A.2 on the screen (it is Lab 1). In Part C, the optional binned fit and the `StatError` questions are not required. Never skip the comparison (C.4–C.5) and the questionnaire.
 - **Early?** Open the optional binned fit on the screen, or read one question of `StatError` with the class.
-- **The simultaneous fit or the dataset gives errors?** The dataset is built with `Index` and `Import` from the two generated datasets, on the same observable `m`. Check that `model.addPdf(..., "SR")` uses the labels of the category. Say: Please read me the first error line.
+- **The simultaneous fit or the dataset gives errors?** The dataset is built with `Index` and `Import` from the two generated datasets, on the same observable `m`. Check that `pdf.addPdf(..., "SR")` uses the labels of the category. Say: Please read me the first error line.
+- **The fit of A.6 does not converge, and `_SR_m`, `_CR_m` appear among the floating parameters?** The constraints multiply the `RooSimultaneous` from outside (`RooProdPdf(RooSimultaneous, ...)`): recent ROOT versions do not support it. Put them inside the SR channel (A.5).
 - **A check of A.2 fails with "None"?** A TODO is still `None`, or the name of the RooFit object differs from the Python variable.
-- **The calculators give strange numbers?** Check the snapshots, the order of the arguments (asymptotic Z: `(data, mc, mc_b)`; limit: `(data, mc_b, mc)`), and the range of the scan. If the limit is at the edge, widen it.
-- **The HistFactory build fails?** Typical: a histogram not owned by HistFactory (the loop with `SetOwnership`), a name used twice, or a `HistoSys` added before `SetHistoLow/High`.
+- **The calculators give strange numbers?** Check the snapshots, the order of the arguments (asymptotic Z: `(data, mc, mc_b)`; limit: `(data, mc_b, mc)`), and the range of the scan. If the limit is at the edge, widen it. $Z_0=0$ from the asymptotic calculator: `SetOneSided` instead of `SetOneSidedDiscovery`. $Z_0=\infty$ from the profile likelihood: the null hypothesis must be the snapshot `mc_b.GetSnapshot()`, not a new `RooRealVar` without range.
+- **The HistFactory build fails?** Typical: a histogram not owned by HistFactory (the loop with `SetOwnership`), a name used twice, `HF.HistoSys("shape")` (the constructor takes no name: use `SetName`), or a `HistoSys` added before `SetHistoLow/High`.
 - **Four nuisance parameters in HistFactory?** `kb` has a different name (or a typo) in the CR.
 - **The comparison plot (C.4) fails?** The names of the HistFactory objects (`channelCat`, `obs_x_SR`) depend on the version: print `ws_hf.Print()` and use the names shown. The comparison table is enough.
 - **The two columns differ more than the checks allow?** Look at which parameter: for `alpha_eff` it is the interpolation of `OverallSys`. Say: This is the convention of HistFactory. If the checks are too tight on your machine, widen them in both notebooks.

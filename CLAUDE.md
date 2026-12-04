@@ -13,7 +13,7 @@ Backlog and open checks: `.agent/TODO.md`. Read it only when needed (requests su
 - Chat replies in Italian. Slides, notebooks, scripts, READMEs and code comments in English. `IT:` notes only in private scripts and only on request.
 - Plain, schematic, non-emphatic style. No preambles, greetings or unrequested summaries.
 - No placeholder phrases in public files: mark missing figures with `<!-- FIGURE: path -->`.
-- Notation: Roman letters for observables and global observables, Greek letters for parameters; $\nu_s, \nu_b$ (never $N_s, N_b$). Formulas with `$...$` and `$$...$$`. British spelling.
+- Notation: Greek letters for parameters (free or constrained); Roman letters for observables, global observables and fixed constants. Expected yields, functions of the parameters, are $\nu_s, \nu_b$; nominal yields, constants, are $N_s, N_b$ (code `N_S`, `N_B`). Exception: $\tau$ (CR/SR ratio, constant) stays Greek, as in the on/off problem of Lab 2. Formulas with `$...$` and `$$...$$`. British spelling.
  
 ## Working rules
  

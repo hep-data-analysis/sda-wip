@@ -37,9 +37,9 @@ constr_eps   = ROOT.RooGaussian("constr_eps", "constr_eps", glob_eps, eps, sigma
 constr_slope = ROOT.RooGaussian("constr_slope", "constr_slope", glob_slope, slope, sigma_slope)
 
 cat = ROOT.RooCategory("chan", "chan"); cat.defineType("SR"); cat.defineType("CR")
-model = ROOT.RooSimultaneous("model", "model", cat)
-model.addPdf(model_sr, "SR"); model.addPdf(model_cr, "CR")
-pdf  = ROOT.RooProdPdf("pdf", "pdf", ROOT.RooArgList(model, constr_eps, constr_slope))
+model_sr_c = ROOT.RooProdPdf("model_sr_c", "model_sr_c", ROOT.RooArgList(model_sr, constr_eps, constr_slope))
+pdf = ROOT.RooSimultaneous("pdf", "pdf", cat)
+pdf.addPdf(model_sr_c, "SR"); pdf.addPdf(model_cr, "CR")
 glob = ROOT.RooArgSet(glob_eps, glob_slope)
 
 data_sr = model_sr.generate(ROOT.RooArgSet(m), RF.Extended(True))

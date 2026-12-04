@@ -68,6 +68,7 @@ The solutions are in the `solutions` branch: [`course/solutions/lab1/`](https://
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "F. James, M. Roos, Comput. Phys. Commun. 10 (1975) 343 · F. James, *Statistical Methods in Experimental Physics*, World Scientific (2006)" -->
 # Talk A
 ## What happens in `fitTo`
 
@@ -195,6 +196,7 @@ Notebook: [`course/lab2/ex_A.ipynb`](../lab2/ex_A.ipynb)
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "R. D. Cousins, J. T. Linnemann, J. Tucker, NIM A 595 (2008) 480 · PDG, *Review of Particle Physics*, ch. 40 *Statistics* (2026)" -->
 # Talk B
 ## Likelihood intervals and nuisance parameters
 
@@ -281,6 +283,7 @@ Notebook: [`course/lab2/ex_B.ipynb`](../lab2/ex_B.ipynb)
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "L. Demortier, L. Lyons, *Everything you always wanted to know about pulls*, CDF note 5776 (2002)" -->
 # Talk C
 ## Toy MC and pulls
 

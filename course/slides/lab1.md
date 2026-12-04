@@ -69,6 +69,7 @@ ROOT.gInterpreter.ProcessLine('std::cout << "C++ OK" << std::endl;')
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "K. Cranmer, *Practical Statistics for the LHC*, [arXiv:1503.07622](https://arxiv.org/abs/1503.07622) · G. Cowan, *Statistical Data Analysis*, OUP (1998) · PDG, *Review of Particle Physics*, ch. 40 *Statistics* (2026)" -->
 # Talk A
 ## From data to a model
 
@@ -232,6 +233,7 @@ Notebook: [`course/lab1/ex_A.ipynb`](../lab1/ex_A.ipynb)  ·  Reference: ROOT [R
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "W. Verkerke, D. Kirkby, *The RooFit toolkit for data modeling*, [arXiv:physics/0306116](https://arxiv.org/abs/physics/0306116)" -->
 # Talk B
 ## RooFit building blocks
 
@@ -300,6 +302,7 @@ Notebook: [`course/lab1/ex_B.ipynb`](../lab1/ex_B.ipynb)
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "R. Barlow, NIM A 297 (1990) 496" -->
 # Talk C
 ## Composite models and extended fits
 

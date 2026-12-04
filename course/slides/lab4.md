@@ -73,6 +73,7 @@ Goal: clear the open questions before moving from counting models to shape model
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "K. Cranmer, *Practical Statistics for the LHC*, [arXiv:1503.07622](https://arxiv.org/abs/1503.07622) · R. D. Cousins, J. T. Linnemann, J. Tucker, NIM A 595 (2008) 480" -->
 # Talk A
 ## A shape model with a signal and a control region
 
@@ -210,6 +211,7 @@ Cell A.6 prints $\hat\mu$, $\hat\kappa_b$, $\hat\epsilon$, $\hat\lambda$ with th
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "G. Cowan, K. Cranmer, E. Gross, O. Vitells, [arXiv:1007.1727](https://arxiv.org/abs/1007.1727) · T. Junk, NIM A 434 (1999) 435 · A. L. Read, J. Phys. G 28 (2002) 2693" -->
 # Talk B
 ## Intervals, significance and limits
 
@@ -280,6 +282,7 @@ Notebook, **Part B**: one cell, already written. Run it (about a minute), read t
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "K. Cranmer et al., *HistFactory*, [CERN-OPEN-2012-016](https://cds.cern.ch/record/1456844) · R. Barlow, C. Beeston, Comput. Phys. Commun. 77 (1993) 219 · J. S. Conway, [arXiv:1103.0354](https://arxiv.org/abs/1103.0354)" -->
 # Talk C
 ## HistFactory: the likelihood from histograms
 

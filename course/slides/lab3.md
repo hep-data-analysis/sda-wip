@@ -68,6 +68,7 @@ The solutions are in the `solutions` branch: [`course/solutions/lab2/`](https://
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "K. Cranmer, *Practical Statistics for the LHC*, [arXiv:1503.07622](https://arxiv.org/abs/1503.07622) · R. D. Cousins, J. T. Linnemann, J. Tucker, NIM A 595 (2008) 480" -->
 # Talk A
 ## Constraints vs auxiliary measurements
 
@@ -154,6 +155,7 @@ Notebook: [`course/lab3/ex_A.ipynb`](../lab3/ex_A.ipynb)
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "L. Moneta et al., *The RooStats project*, [arXiv:1009.1003](https://arxiv.org/abs/1009.1003) · G. Cowan, K. Cranmer, E. Gross, O. Vitells, [arXiv:1007.1727](https://arxiv.org/abs/1007.1727)" -->
 # Talk B
 ## RooStats: significance and intervals
 
@@ -276,6 +278,7 @@ Notebook: [`course/lab3/ex_B.ipynb`](../lab3/ex_B.ipynb)
 ---
 
 <!-- _class: lead -->
+<!-- _footer: "G. Cowan, *Statistical Data Analysis*, OUP (1998) · PDG, *Review of Particle Physics*, ch. 40 *Statistics* (2026)" -->
 # Talk C
 ## Correlated systematics
 

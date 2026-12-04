@@ -333,19 +333,7 @@ Multiplicative for a rate, additive for the slope. Each constraint becomes $\tex
 - A **change of parameterisation**, not a new uncertainty model: same physics, same likelihood
 - Every nuisance parameter has nominal value 0 and width 1: $\alpha=\pm1$ is a one-sigma variation, where HistFactory makes the **up/down templates**
 - The inverse converts $\hat\epsilon$, $\hat\lambda$ of Part A into $\hat\alpha$ (C.4); errors are divided by $\sigma$. $\hat\alpha$ is the pull of Part A
-- You saw standard-normal $\theta_k$ in Lab 3 (Exercise C)
----
-
-<!-- _header: "Statistical Data Analysis — Lab 4 · optional: can be skipped" -->
-
-# Standardisation is not diagonalisation
-
-| Operation | What it does | Where |
-|---|---|---|
-| standardisation | one nuisance parameter → mean 0, width 1 | today, one parameter at a time |
-| diagonalisation | correlated nuisance parameters → independent combinations, $\Sigma=AA^T$ | Lab 3, Exercise C |
-
-HistFactory expects independent, standardised nuisance parameters. If two sources are correlated, the diagonalisation is done **before**, by the analyst: HistFactory does not do it for you.
+- Not a diagonalisation (Lab 3, Exercise C): HistFactory expects **independent** nuisance parameters; correlated sources are made independent **before**, by the analyst
 
 ---
 
@@ -409,19 +397,6 @@ $$L=\prod_{c,b}\text{Pois}(n_{cb}\,|\,\nu_{cb})\prod_p c_p(a_p\,|\,\alpha_p),\qq
 
 ---
 
-# Same likelihood? What can differ
-
-| Source | Effect |
-|---|---|
-| events vs counts | the unbinned fit uses the position of each event: slightly smaller errors |
-| interpolation | `OverallSys`, `HistoSys` interpolate between templates; the exact dependence on $\epsilon$, $\lambda$ is not the same |
-| coordinates | Part A fits $\epsilon$, $\lambda$; HistFactory fits $\alpha$: convert before comparing |
-| constants in the NLL | compare parameters, errors, $\Delta\text{NLL}$: not the absolute NLL |
-
-Optional: fit the analytic model to the **binned** data, integrating the pdf in each bin (`IntegrateBins`).
-
----
-
 # Hands-on C (30 + 25 min)
 
 Notebook, **Part C**
@@ -437,6 +412,20 @@ Notebook, **Part C**
 6. The calculators of Part B on the HistFactory model: same results?
 
 ---
+
+# Same likelihood? What can differ
+
+| Source | Effect |
+|---|---|
+| events vs counts | the unbinned fit uses the position of each event: slightly smaller errors |
+| interpolation | `OverallSys`, `HistoSys` interpolate between templates; the exact dependence on $\epsilon$, $\lambda$ is not the same |
+| coordinates | Part A fits $\epsilon$, $\lambda$; HistFactory fits $\alpha$: convert before comparing |
+| constants in the NLL | compare parameters, errors, $\Delta\text{NLL}$: not the absolute NLL |
+
+Optional: fit the analytic model to the **binned** data, integrating the pdf in each bin (`IntegrateBins`).
+
+---
+
 
 ### Key Takeaways from Hands-on C
 
@@ -500,6 +489,8 @@ Different tools answer different questions: a credible interval is not a confide
 
 ---
 
+<!-- _class: tight -->
+
 # Beyond this course
 
 Topics we did not cover, common in HEP:
@@ -513,17 +504,7 @@ Topics we did not cover, common in HEP:
 - **Data-driven backgrounds**: sidebands, ABCD; sPlot and sWeights
 - **Weighted events** and finite MC statistics in the likelihood
 
----
-
-# Further reading
-
-**Particle Data Group, Review of Particle Physics**, chapter 40 *Statistics* (2026 edition).
-F. Takahashi et al. (PDG), Int. J. Mod. Phys. A 41 (2026) 2630011.
-[pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf](https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf)
-
-Parameter estimation, nuisance parameters, hypothesis tests, look-elsewhere effect, goodness of fit, intervals and limits, unfolding: the reference of our community, updated at every edition.
-
-See also chapter 39 *Probability* and the review on *Machine Learning*.
+**Further reading**: Particle Data Group, *Review of Particle Physics*, chapter 40 *Statistics* (2026 edition), F. Takahashi et al., Int. J. Mod. Phys. A 41 (2026) 2630011, [pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf](https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf). The reference of our community, updated at every edition; see also chapter 39 *Probability*.
 
 ---
 

@@ -29,6 +29,10 @@
 - **Definizioni:**
   - *Canale:* sottoinsieme dati da selezione (es. "$B^0$ candidates"), non esperimento né decay channel.
   - *Componente:* parte del modello per processo fisico (somma in `RooAddPdf`; in HistFactory = *sample*).
+  - *Sistematiche: due modi distinti di entrare nella likelihood* (tenerli sempre separati, nelle slide, nei notebook e nelle soluzioni):
+    a) **Misura ausiliaria** (control region, on/off, sideband): i dati li abbiamo e li controlliamo; si aggiungono alla likelihood come **canale** (es. $\text{Pois}(n_{\rm off}\,|\,\tau b)$), con un parametro condiviso con la signal region.
+    b) **Vincolo esterno** (risultato di un articolo, di un altro gruppo, del PDG): la misura ausiliaria non l'abbiamo e non possiamo ripeterla. Il valore pubblicato è un **proxy** di quella misura: è un **global observable** ($b_0$, $a_\epsilon$), costante nel fit e rigenerato nei toy, e si aggiunge alla likelihood un termine di vincolo (Gauss, log-normale, Gamma) che dà un'interpretazione frequentista a una misura che non abbiamo. Non dire che il global observable è "il risultato di una misura ausiliaria" nostra.
+    Il vincolo b) approssima la likelihood che a) darebbe se avessimo i dati (Lab 3, Exercise A: con pochi eventi nella CR la gaussiana sovrastima la significatività).
 - **Fit & RooFit:** Fit esteso (shape + rate) usa $\nu_s, \nu_b$; shape-only usa frazioni (1 parametro in meno). `RooAddPdf` con $N$ coeff per $N$ pdf = esteso; con $N-1$ = frazioni. Osservabile ha un *range* (definisce il modello); parametro ha *valore iniziale e limiti* (guida il minimizzatore).
 - **Percorsi relativi alla root del repo:**
   - Da `course/labN/`: `../../`

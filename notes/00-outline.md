@@ -18,13 +18,13 @@ Each unit opens with the current model, the new term highlighted. Each unit ends
 
 ## Running example
 
-Toy Higgs-like search. Observable $m$. Signal: Gaussian, mean 125, width 3. Background: exponential with slope $\lambda$. Nominal yields $N_s = 100$, $N_b = 2000$; CR/SR ratio $\tau = 0.25$.
+Toy Higgs-like search. Observable $x$. Signal: Gaussian, mean 125, width 3. Background: exponential with slope $\lambda$. Nominal yields $N_s = 100$, $N_b = 2000$; CR/SR ratio $\tau = 0.25$.
 
 ## Units
 
 | # | Unit | M | R |
 |---|---|---|---|
-| 1 | Observables, parameters, pdf | $f_s(m)$, $f_b(m\,|\,\lambda)$, shape-only sum with a fraction $\phi$ | `RooRealVar`, `RooGaussian`, `RooExponential`, `RooAddPdf` with a fraction |
+| 1 | Observables, parameters, pdf | $f_s(x)$, $f_b(x\,|\,\lambda)$, shape-only sum with a fraction $\phi$ | `RooRealVar`, `RooGaussian`, `RooExponential`, `RooAddPdf` with a fraction |
 | 2 | Likelihood and ML estimator | unbinned and binned likelihood | `fitTo`, `RooDataSet`, `RooDataHist` |
 | 3 | Extended likelihood | $\nu_s = \mu N_s$, $\nu_b = \kappa_b N_b$, Poisson term | `RooAddPdf` with yields |
 | 4 | Uncertainties | Hessian, likelihood intervals | MINUIT, HESSE, MINOS |
@@ -43,11 +43,11 @@ Toy Higgs-like search. Observable $m$. Signal: Gaussian, mean 125, width 3. Back
 
 Unit 1–2 (shape only):
 
-$$f(m\,|\,\phi,\lambda) = \phi\, f_s(m) + (1-\phi)\, f_b(m\,|\,\lambda)$$
+$$f(x\,|\,\phi,\lambda) = \phi\, f_s(x) + (1-\phi)\, f_b(x\,|\,\lambda)$$
 
 Unit 3 (extended):
 
-$$\mathcal{L}(\mu, \kappa_b, \lambda) = \text{Pois}(n\,|\,\nu_s+\nu_b)\prod_{i=1}^{n}\frac{\nu_s f_s(m_i) + \nu_b f_b(m_i\,|\,\lambda)}{\nu_s+\nu_b}, \qquad \nu_s = \mu N_s,\ \nu_b = \kappa_b N_b$$
+$$\mathcal{L}(\mu, \kappa_b, \lambda) = \text{Pois}(n\,|\,\nu_s+\nu_b)\prod_{i=1}^{n}\frac{\nu_s f_s(x_i) + \nu_b f_b(x_i\,|\,\lambda)}{\nu_s+\nu_b}, \qquad \nu_s = \mu N_s,\ \nu_b = \kappa_b N_b$$
 
 Unit 7 (control region):
 

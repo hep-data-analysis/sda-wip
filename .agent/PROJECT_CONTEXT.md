@@ -7,10 +7,10 @@
 
 ## Regole Operative per l'Assistente
 - Lavorare solo sui file indicati dal docente; non rileggere l'intero repo (se manca qualcosa, chiedere).
-- **Mai eseguire codice né installare librerie** (ROOT, RooFit): solo analisi statica (sintassi, pyflakes ammessi). I valori attesi nei file sono da verificare dal docente nel Codespace.
+- **Mai eseguire codice né installare librerie** (ROOT, RooFit), salvo autorizzazione esplicita del docente per un compito preciso (concessa a dicembre 2026 per eseguire le soluzioni dei Lab 3–4, le figure e il rendering Marp). Altrimenti solo analisi statica (sintassi, pyflakes ammessi).
 - Iterazione: mostrare solo diff/blocchi modificati con indicazione di dove vanno. File intero solo su comando esplicito ("dammi il file intero" / "applica le modifiche"). Consegnare solo i file modificati. Se il docente lo chiede, si salta la fase di diff e si va diretti al push.
 - **Git:** l'agente lavora su un ramo (es. `lab4-revision`), fa commit e push su `hep-data-analysis/sda-wip`; il merge su `main` lo fa il docente. Mai push su `main`.
-- **Cartella di lavoro dell'agente:** `_agent/` nella root del repo (questo file e `TODO_e_verifiche.md`). Esclusa da `copy-sda.cmd` (`/XD .git _agent`). Aggiornare i due file a fine sessione.
+- **Cartella di lavoro dell'agente:** `.agent/` nella root del repo (questo file e `TODO.md`). Esclusa da `copy-sda.cmd`. Aggiornare i due file a fine sessione, mostrando le differenze. Commit separati da quelli di contenuto del corso. Il push lo fa il docente da VS Code (in WSL mancano le credenziali GitHub).
 
 ## Regole di Stile e Formattazione
 - **Tono:** Sobrio, schematico, non enfatico, naturale (non deve sembrare scritto da un'IA). Niente titoli ad effetto o "from X to Y".
@@ -21,11 +21,11 @@
 - **Slide (Marp):** Frasi in inglese corte e chiare, passaggi semplici. Niente tagli drastici per accorciare i talk. Niente file di slide separati o backup che non si mostrano: le slide saltabili stanno nel file principale con `<!-- _header: "Statistical Data Analysis — Lab 4 · optional: can be skipped" -->`.
 - **Formule:** inline `$...$`, display `$$...$$` (mai `\(...\)`, `\[...\]`). Grafia britannica (*normalisation*, *standardised*).
 - **Key Takeaways:** dopo ogni hands-on, due blocchi: **Statistics** e strumenti (RooFit / RooStats / HistFactory).
-- **Notebook:** lineari, nessuna funzione che costruisce oggetti (unica eccezione: `check`). TODO che indicano classe e argomenti ma **non** contengono la riga di soluzione; check `PASS/FAIL` subito dopo ogni TODO; celle di plot già pronte. Formule esplicite nei `RooFormulaVar` (`"@0*100.0*@1"`), costanti solo se riutilizzate.
+- **Notebook:** lineari, nessuna funzione che costruisce oggetti (unica eccezione: `check`). TODO che indicano classe e argomenti ma **non** contengono la riga di soluzione; check `PASS/FAIL` subito dopo ogni TODO; celle di plot già pronte. Nei `RooFormulaVar` poche costanti con nome e f-string (`f"{N_S}*@0*@1"`), come nelle slide.
 - **Terminologia:** Definire "yield" alla slide 7 del Lab 1 (`expected number of events (yield) -> rate`), poi usare con parsimonia.
 
 ## Convenzioni Notazionali e Strutturali
-- **Simboli:** Lettere romane = osservabili/dati ($x, n, m$) e global observable ($b_0$, $a_\epsilon$). Lettere greche = parametri ($\mu, \sigma, \nu, \theta, \epsilon, \lambda$). Cappello ($\hat{\theta}$) = stima. $\nu$ = eventi attesi ($\nu_s, \nu_b$, non $N_s, N_b$). Vincolo: $\text{Gauss}(a\,|\,\theta,\sigma)$.
+- **Simboli:** Lettere romane = osservabili/dati ($x, n, m$), global observable ($b_0$, $a_\epsilon$) e costanti fissate. Lettere greche = parametri, liberi o vincolati ($\mu, \sigma, \theta, \epsilon, \lambda$). Cappello ($\hat{\theta}$) = stima. Yield attesi, funzioni dei parametri: $\nu_s, \nu_b$; yield nominali, costanti: $N_s, N_b$ (codice `N_S`, `N_B`). Eccezione: $\tau$ (rapporto CR/SR, costante) resta greca, come nell'on/off del Lab 2. Vincolo: $\text{Gauss}(a\,|\,\theta,\sigma)$.
 - **Definizioni:**
   - *Canale:* sottoinsieme dati da selezione (es. "$B^0$ candidates"), non esperimento né decay channel.
   - *Componente:* parte del modello per processo fisico (somma in `RooAddPdf`; in HistFactory = *sample*).
@@ -56,18 +56,18 @@
    - *Lab 4:* vedi sezione dedicata.
 
 ## Lab 4: Impianto Corrente (revisione dicembre 2026, ramo `lab4-revision`)
-- **File:** `course/slides/lab4.md` (34 slide, 4 saltabili; Talk B integrato, `lab4_cls.md` eliminato), `course/slides/img/make_lab4_figures.py` (3 figure: `lab4_sr_model.png`, `lab4_modifiers.png`, `lab4_cls_scan.png`; nelle slide come segnaposto commentati), `course/lab4/exercise.ipynb` + `course/solutions/lab4/exercise_solution.ipynb` (generati da un unico sorgente), opzionali `optional_oscillations.ipynb` (ex A2) e `optional_cms_h4l.ipynb` (ex B) con soluzioni, script `lab4-speaker-script-private.md`. Eliminati: `lab4_parallel.md`, `lab4-exA1-un-modello-tre-modi.md`. Bozze in `course/_DRAFT_/` (superate).
+- **File:** `course/slides/lab4.md` (35 slide; saltabili 17, 31, 32), `course/slides/img/make_lab4_figures.py` (3 figure nelle slide 8, 18, 25: `lab4_sr_model.png`, `lab4_cls_scan.png`, `lab4_modifiers.png`), `course/lab4/exercise.ipynb` + `course/solutions/lab4/exercise_solution.ipynb` (tenuti allineati cella per cella, modificati insieme), opzionali `optional_oscillations.ipynb` e `optional_cms_h4l.ipynb` con soluzioni, script `lab4-speaker-script-private.md`. Bozze in `course/_DRAFT_/`: confronto concluso (dicembre 2026).
 - **Idea:** un modello scritto **due** volte. Non "tre modi": i template sono un passaggio intermedio (input di HistFactory; nella realtà vengono dalla simulazione).
 - **Orario:** 9:15 recap + soluzioni Lab 3 · 9:35 Talk A + live coding · 10:00 Hands-on A (35') · 10:35 pausa · 10:45 Talk B (10') + Hands-on B (15') · 11:10 Talk C + live coding · 11:35 Hands-on C (1) 30' · 12:05 pausa · 12:15 Hands-on C (2) 25' · 12:40 slide finali · 12:50 questionario.
-- **Part A (analitico, RooFit):** SR: Gauss(125, 3) + esponenziale con pendenza $\lambda$; $\nu_s=100\,\mu\,\epsilon$, $\nu_b=2000\,k_b$. CR = **canale** (on/off del Lab 2), `RooUniform` + `RooAddPdf` con un yield, $\nu_{\rm CR}=500\,k_b$, stesso `kb`. Nuisance **fisici** come nel Lab 3: `eps` ($a_\epsilon=1\pm0.10$), `slope` ($a_\lambda=-0.030\pm0.005$), global observable `glob_eps`, `glob_slope`, larghezze `sigma_eps`, `sigma_slope`. `RooSimultaneous` (categoria `chan`) × vincoli in `RooProdPdf`. TODO: yield/pdf SR, CR (live coding), vincoli, simultanea, ruoli `ModelConfig` (~19 righe).
-- **Part B:** cella RooStats già scritta, sequenziale, senza funzioni: `ProfileLikelihoodCalculator` (intervallo 68 %, $Z_0$ con null $\mu=0$), `AsymptoticCalculator(data, mc, mc_b)` ($Z_0$), `HypoTestInverter(AsymptoticCalculator(data, mc_b, mc))`, `UseCLs`, `SetFixedScan(30, 0.0, 3.0)`; snapshot $\mu=1$/$\mu=0$. Studenti: eseguono e rispondono a 4 domande.
-- **Part C:** standardizzazione $\epsilon=1+0.10\,\alpha_{\rm eff}$ (moltiplicativa), $\lambda=-0.030+0.005\,\alpha_{\rm shape}$ (additiva); standardizzazione ≠ diagonalizzazione. Template con `generateBinned(ExpectedData)` a $\alpha=0,\pm1$; HistFactory: `NormFactor` `mu`, `kb` (stesso nome in SR e CR), `OverallSys` `eff` (0.90, 1.10), `HistoSys` `shape`. TODO: rapporti integrali/bin, 5 modifier, conversione $\hat\epsilon,\hat\lambda\to\hat\alpha$. Confronto: tabella, plot affiancati, stessa cella RooStats copiata con nomi `_hf`. Check "3 nuisance parameters" = `kb` condiviso.
+- **Part A (analitico, RooFit):** esempio giocattolo tipo Higgs. SR: Gauss(125, 3) + esponenziale con pendenza $\lambda$; $\nu_s=\mu\,\epsilon\,N_s$, $\nu_b=k_b N_b$ con `N_S, N_B, TAU = 100.0, 2000.0, 0.25`. CR = **canale** (on/off del Lab 2), `RooUniform` + `RooAddPdf` con un yield, $\nu_{\rm CR}=\tau k_b N_b$, stesso `kb`. Nuisance **fisici**: `eps` ($a_\epsilon=1\pm0.10$), `slope` ($a_\lambda=-0.030\pm0.005$), global observable `glob_eps`, `glob_slope` (proxy di misure ausiliarie non fatte, da risultati esterni). Struttura: `RooSimultaneous` **in cima**, vincoli moltiplicati una volta nel canale SR (`model_sr_c = RooProdPdf(model_sr, constr_eps, constr_slope)`), come in HistFactory. Slide 11: ruoli `ModelConfig`; slide 13: cosa guardare dopo il fit ($\hat\epsilon=1.00\pm0.10$ = vincolo, perché i dati vedono solo $\mu\epsilon$; $\lambda$ misurato dai dati meglio del vincolo; pull $(\hat\theta-a)/\sigma$).
+- **Part B:** cella RooStats già scritta: `ProfileLikelihoodCalculator` (intervallo 68 %, $Z_0$ con `SetNullParameters(mc_b.GetSnapshot())`), `AsymptoticCalculator(data, mc, mc_b)` con `SetOneSidedDiscovery(True)` ($q_0$), `HypoTestInverter(AsymptoticCalculator(data, mc_b, mc))` con `SetOneSided(True)` ($q_\mu$), `UseCLs`, `SetFixedScan(30, 0.0, 3.0)`; snapshot $\mu=1$/$\mu=0$. Studenti: eseguono e rispondono a 4 domande.
+- **Part C:** standardizzazione $\epsilon=\epsilon_0(1+\delta_\epsilon\alpha_{\rm eff})$, $\lambda=\lambda_0+\sigma_\lambda\alpha_{\rm shape}$ e inversa $\alpha=(\hat\theta-\theta_0)/\sigma$ (= pull); non è la diagonalizzazione (punto nella slide 23). Slide 24: variazione continua → tre template, HistFactory interpola. Template con `generateBinned(ExpectedData)` a $\alpha=0,\pm1$; HistFactory: `NormFactor` `mu`, `kb` (stesso nome in SR e CR), `OverallSys` `eff` (0.90, 1.10), `HistoSys` `shape` (`HistoSys()` + `SetName`). Confronto C.4–C.5; slide "Same likelihood?" (29) all'inizio della seconda metà di Hands-on C.
 - **Nomi:** `mu`, `kb` identici nei due modelli; `eps`/`slope` (RooFit) ↔ `alpha_eff`/`alpha_shape` (HistFactory) tramite conversione.
 - **Opzionali (non richiesti):** fit binnato con `IntegrateBins`; domande su `StatError` (`SetStatErrorConfig(0.0, "Poisson")`, soglia 0.05, Barlow–Beeston); notebook oscillazioni (`RooHistFunc`, `RooWrapperPdf`, `RooFormulaVar`) e CMS $H\to4\ell$.
-- **Messaggio ricorrente:** RooFit/RooStats/HistFactory sono i motori dei framework statistici LHC (CMS Combine, HistFitter, TRExFitter; pyhf/HEPData; HS3), per questo sviluppati e testati di continuo (slide 14, 19, 28, 31 e script).
+- **Messaggio ricorrente:** RooFit/RooStats/HistFactory sono i motori dei framework statistici LHC (CMS Combine, HistFitter, TRExFitter; pyhf/HEPData; HS3), per questo sviluppati e testati di continuo (slide 16, 21, 30, 33 e script).
 - **Slide finali:** calcolatori RooStats ("you have the model, now explore it"; credible ≠ confidence), "Beyond this course" (LEE, Feldman–Cousins, unfolding, combinazioni, MVA, GoF, sPlot, ABCD, eventi pesati), PDG cap. 40 *Statistics* (ed. 2026, F. Takahashi et al., IJMPA 41 (2026) 2630011).
 - **Riferimenti:** CERN-OPEN-2012-016; `pyhf` v0.7.6; `root-project/ROOTAdvancedCourse` (`05-roofit.ipynb`); Barlow–Beeston, CPC 77 (1993) 219; Conway arXiv:1103.0354; Read, J. Phys. G 28 (2002) 2693; Cowan et al. arXiv:1007.1727. Citazioni OPERA rimosse.
-- **Cosa NON è verificato (nulla eseguito):** vedi `TODO_e_verifiche.md`, sezione Lab 4.
+- **Verifiche:** soluzione eseguita con ROOT 6.40.04 (seed 12345, 777, 2024: 36/36 PASS). Non eseguiti: `exercise.ipynb` con i TODO riempiti, notebook opzionali. Vedi `.agent/TODO.md`.
 
 ## Fatti Tecnici Verificati (ROOT 6.40)
 - **HS3 Serialization:** `tool = ROOT.RooJSONFactoryWSTool(ws); tool.exportJSON("workspace.json")` (evitare commenti ironici sul nome classe nelle slide pubbliche).
@@ -77,14 +77,17 @@
 - **I/O:** `RooDataSet.read(file, RooArgList(x))` scarta eventi fuori range (LHCb: 165 eventi).
 - **Jupyter:** `%jsroot on` va su riga isolata (commenti sulla stessa riga rompono la magic).
 - **Marp:** `---` con spazi finali è valido; contare slide con regola Marp. Nelle tabelle `|` spezza la colonna: usare `\lvert \rvert` o `\vert` nelle formule.
-- **Ambiente:** `environment.yml` non fissa le versioni (causa problemi studenti Python/ROOT/Jupyter).
+- **Ambiente:** `environment.yml` fissa `root=6.40` (Python non fissato).
+- **ROOT 6.40, insidie (Lab 4):** `RooProdPdf(RooSimultaneous, vincoli)` rompe il backend di default (osservabile `_SR_m` flottante): `RooSimultaneous` in cima. $Z_0$ asintotico: `SetOneSidedDiscovery(True)` (`SetOneSided` dà $Z_0=0$). `SetNullParameters` con un `RooRealVar` senza range dà $Z_0=\infty$: usare `mc_b.GetSnapshot()`. HistFactory: `Measurement.SetExportOnly` rimosso; `HistoSys("nome")` non esiste più (`HistoSys()` + `SetName`).
+- **Rendering Marp da WSL:** Marp CLI in WSL non trova Chrome; si usa `marp --html` e poi `chrome.exe --headless --print-to-pdf` (o `--screenshot` per slide `#N`) di Windows, con file sotto `C:`. Classe `section.tight` (22px) nel front matter di `lab4.md` per le slide dense.
 
 ## Numeri di Riferimento (ROOT 6.40, da ricontrollare)
 - **LHCb (Lab 1 C):** $\nu_s = 33.4 \pm 7.9$ (HESSE), MINOS $-7.5 / +8.3$.
 - **On/Off (17, 40, $\tau = 10.53$):** $\hat{b} = 3.80 \pm 0.60$, $\hat{s} = 13.2$, profilo $[9.4; 17.6]$.
 - **Toy (1000 per caso):** $\nu_s = 33 \rightarrow$ pull mean $-0.02$, RMS $1.07$, copertura $0.69$; $\nu_s = 5 \rightarrow$ mean $+0.45$, RMS $0.80$, 3 fit falliti.
 - **CMS $H\to4\ell$ (optional_cms_h4l, da verificare):** $\hat\mu\approx0.98$, $\hat k_{ZZ}\approx0.90$, $Z\approx3.5$, intervallo $[0.62, 1.43]$; senza CR $\hat\mu\approx0.92$, $Z\approx3.3$. SR 37 bin (102 eventi), CR 1 bin (176 eventi).
-- **Lab 4 exercise:** nessun numero ancora (nulla eseguito).
+- **Lab 4 exercise (seed 12345, analitico | HistFactory):** $\hat\mu$ 0.629 ± 0.231 | 0.634 ± 0.232; intervallo [0.40, 0.87] | [0.41, 0.88]; $Z_0$ 2.92 | 2.96; limite osservato 1.04 | 1.06, atteso 0.44 | 0.44; $\hat k_b$ 0.986 ± 0.022.
+- **Lab 3 (eseguito, ROOT 6.40.04):** A: $Z_0$ 4.57 (Poisson) / 4.62 (Gauss), CR povera 3.06 / 3.54. B: intervallo 68 % [9.35, 17.71], $Z$ = 4.62, $Z_A$ = 4.95. C: $\rho=0, 0.5, 1$: larghezza 1.07, 1.22, 1.36; $Z_0$ 2.20, 1.91, 1.71.
 
 ## Struttura File, Cartelle e Infrastruttura
 - **Utilità locale:** `copy-sda.cmd` copia via `robocopy /MIR` (escludendo `.git` e `_agent`) i file dallo sviluppo alle cartelle pubbliche; non fa parte del corso.

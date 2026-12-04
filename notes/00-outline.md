@@ -26,11 +26,11 @@ Toy Higgs-like search. Observable $m$. Signal: Gaussian, mean 125, width 3. Back
 |---|---|---|---|
 | 1 | Observables, parameters, pdf | $f_s(m)$, $f_b(m;\lambda)$ | `RooRealVar`, `RooGaussian`, `RooExponential` |
 | 2 | Likelihood and ML estimator | unbinned and binned likelihood | `fitTo`, `RooDataSet`, `RooDataHist` |
-| 3 | Mixtures and extended likelihood | $\nu_s = \mu N_s$, $\nu_b = k_b N_b$, Poisson term | `RooAddPdf` with yields |
+| 3 | Mixtures and extended likelihood | $\nu_s = \mu N_s$, $\nu_b = \kappa_b N_b$, Poisson term | `RooAddPdf` with yields |
 | 4 | Uncertainties | Hessian, likelihood intervals | MINUIT, HESSE, MINOS |
 | 5 | Nuisance parameters | profile likelihood | `createNLL`, `createProfile` |
 | 6 | Validation with toys | bias, coverage, pulls | `RooMCStudy` |
-| 7 | Auxiliary measurements | on/off, control region, $\nu_{\rm CR} = \tau k_b N_b$ | `RooSimultaneous`, `RooCategory` |
+| 7 | Auxiliary measurements | on/off, control region, $\nu_{\rm CR} = \tau \kappa_b N_b$ | `RooSimultaneous`, `RooCategory` |
 | 8 | Systematics as constraints | external constraint, global observable as proxy; compared with the auxiliary measurement of unit 7 | `RooProdPdf` with constraint terms |
 | 9 | The model as an object | POI, nuisance parameters, observables, global observables | `RooWorkspace`, `ModelConfig` |
 | 10 | Hypothesis tests | $q_0$, $q_\mu$, Wilks, asymptotics, Asimov dataset | RooStats calculators |
@@ -47,11 +47,11 @@ $$f(m;\lambda) = \phi\, f_s(m) + (1-\phi)\, f_b(m;\lambda)$$
 
 Unit 3 (extended):
 
-$$\mathcal{L}(\mu, k_b, \lambda) = \text{Pois}(n\,|\,\nu_s+\nu_b)\prod_{i=1}^{n}\frac{\nu_s f_s(m_i) + \nu_b f_b(m_i;\lambda)}{\nu_s+\nu_b}, \qquad \nu_s = \mu N_s,\ \nu_b = k_b N_b$$
+$$\mathcal{L}(\mu, \kappa_b, \lambda) = \text{Pois}(n\,|\,\nu_s+\nu_b)\prod_{i=1}^{n}\frac{\nu_s f_s(m_i) + \nu_b f_b(m_i;\lambda)}{\nu_s+\nu_b}, \qquad \nu_s = \mu N_s,\ \nu_b = \kappa_b N_b$$
 
 Unit 7 (control region):
 
-$$\mathcal{L} \to \mathcal{L}_{\rm SR}\cdot \text{Pois}(n_{\rm CR}\,|\,\tau k_b N_b)$$
+$$\mathcal{L} \to \mathcal{L}_{\rm SR}\cdot \text{Pois}(n_{\rm CR}\,|\,\tau \kappa_b N_b)$$
 
 Unit 8 (constraints):
 
@@ -71,7 +71,7 @@ Unit 12 presents three reparametrisations, each with its own reason:
 
 Diagonalisation first, standardisation second; in the exercises they are one linear change of parameters, done once. The likelihood does not change, only its coordinates.
 
-Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $k_b$), `OverallSys` ($\alpha_{\rm eff}$), `HistoSys` ($\alpha_{\rm shape}$). The interpolation conventions of `OverallSys` and `HistoSys` differ from the analytic model: the price of the simplification, stated explicitly.
+Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $\kappa_b$), `OverallSys` ($\alpha_{\rm eff}$), `HistoSys` ($\alpha_{\rm shape}$). The interpolation conventions of `OverallSys` and `HistoSys` differ from the analytic model: the price of the simplification, stated explicitly.
 
 ## Decisions
 
@@ -79,8 +79,5 @@ Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $k_b$
 - Notes first, slides later. Figures generated once by a script, shared by notes and slides.
 - Source: Markdown, `$...$` and `$$...$$` as in Marp. PDF via Pandoc (LaTeX template), built by a GitHub Action.
 - Signal mean and width: parameters or constants, decided unit by unit as the context requires.
+- Background normalisation: $\kappa_b$ (Greek, as a parameter); code name `kb` unchanged.
 - Code snippets also collected in `notes/snippets/*.py`, checked by the instructor in the Codespace.
-
-## Open points
-
-- $k_b$: a parameter written with a Roman letter, against the notation rule; keep (as in the current course) or rename.

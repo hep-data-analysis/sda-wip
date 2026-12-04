@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pandoc texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-dejavu make
+            pandoc texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-dejavu lmodern make
 
       - name: Build
         run: make -C notes pdf

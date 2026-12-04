@@ -177,6 +177,22 @@ Every step ends with `PASS` checks.
 
 ---
 
+# After the fit: what to look at
+
+Cell A.6 prints $\hat\mu$, $\hat k_b$, $\hat\epsilon$, $\hat\lambda$ with their errors, and plots the SR.
+
+| | Look at | Why |
+|---|---|---|
+| $\hat\mu$ | compatible with 1, the value used to generate | one toy: it fluctuates within its error |
+| $\hat k_b$ | small error, about 0.02 | measured by the CR (500 events) |
+| $\hat\epsilon$ | $1.00\pm0.10$: the constraint itself | the data see only the product $\mu\epsilon$ |
+| $\hat\lambda$ | error about 0.001, smaller than $\sigma_\lambda=0.005$ | the 2000 SR events measure the slope better than the external result |
+| plot | the curve follows the peak and the background | |
+
+- For a constrained parameter, the **pull** $(\hat\theta-a)/\sigma$: much larger than 1 means tension between the data and the external result
+
+---
+
 <!-- _class: tight -->
 
 ### Key Takeaways from Hands-on A

@@ -349,6 +349,21 @@ HistFactory expects independent, standardised nuisance parameters. If two source
 
 ---
 
+# From a continuous variation to templates
+
+In Part A the slope varies **continuously**: $f_b(m\,|\,\lambda)\propto e^{\lambda m}$, for any $\lambda$.
+HistFactory has only histograms: three templates of the background, at
+
+$$\lambda=\lambda_0+\sigma_\lambda\,\alpha_{\rm shape},\qquad \alpha_{\rm shape}=0\ \text{(nominal)},\ +1\ \text{(up)},\ -1\ \text{(down)}$$
+
+Between them it **interpolates** bin by bin; beyond $\pm1$ it extrapolates.
+
+- RooFit: the exact dependence on $\lambda$. HistFactory: an approximation, good near $\alpha=0$, worse for $|\alpha|>1$
+- Templates from the model: `generateBinned(..., ExpectedData(True))` at $\alpha=0,\pm1$ (C.1). From a simulation: reweight the same events in one loop, `RDataFrame.Vary` ([ROOT Team course](../../third_party/root-cpp-course-roofit/README.md))
+- This is one reason why the comparison in C.4 is not exact
+
+---
+
 <!-- _class: tight -->
 
 # Rate or shape: two modifiers
@@ -360,8 +375,6 @@ HistFactory expects independent, standardised nuisance parameters. If two source
 | changes | the normalisation | the content of each bin (shape, and possibly rate) |
 | input | two numbers: $1\pm0.10$ | two histograms: down and up |
 | today | efficiency $\epsilon$ on the signal | slope $\lambda$ of the background, same total |
-
-Templates from the model: `generateBinned(..., ExpectedData(True))` at $\alpha=0,\pm1$. From a simulation: reweight the same events in one loop, `RDataFrame.Vary` ([ROOT Team course](../../third_party/root-cpp-course-roofit/README.md)).
 
 ---
 

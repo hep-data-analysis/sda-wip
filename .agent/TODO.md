@@ -27,9 +27,8 @@
   - `docs/python_cpp_roofit.md` (verificati solo graffe e `auto`); descrizione di `fitParDataSet().Print("v")`; nome ramo `solutions`.
 
 ## Decisioni aperte
-- Eliminare `course/_DRAFT_/`: confronto con `lab4_slides.md` concluso (dicembre 2026); non ripresi lo schema SR/CR di HistFactory e "What you should be able to explain".
 - Tenere o no `upper_limit_cls.ipynb` e il notebook `hf_numpy_templates` in `course/optional/`.
-- `copy-sda.cmd` usa `/MIR`: verificare che `_DRAFT_`, script privati e `solutions` non finiscano nel repo pubblico (aggiunto solo `/XD _agent`).
+- `copy-sda.cmd` usa `/MIR`: verificare che script privati e `solutions` non finiscano nel repo pubblico (aggiunto solo `/XD _agent`).
 
 ## Non fatto (TODO)
 - **Nuove aggiunte (ROOT Moderno e HS3):**
@@ -64,3 +63,4 @@
 - Lab 3: B1 corretta (`w.Import(pdf)`, `w.Import(data)`), B5 riscritta; soluzioni: MATRICOLA in A, risposte alle domande di A, note di C in inglese con i numeri eseguiti.
 - `environment.yml`: `root=6.40`. `CLAUDE.md`: regola di notazione (costanti in lettere romane). Contesto: due modi di introdurre le sistematiche (misura ausiliaria / vincolo esterno).
 - Merge di `lab4-revision` su `main` (`0a0a6f1`); margini Marp delle slide 11, 13, 23, 24, 34 controllati dal docente.
+- `course/_DRAFT_/` eliminata (`17ca157`): confronto concluso; non ripresi lo schema SR/CR di HistFactory e "What you should be able to explain".

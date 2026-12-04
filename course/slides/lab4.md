@@ -46,8 +46,8 @@ Today: the same ideas in a model of **event distributions** (unbinned), then of 
 
 The solutions are in the `solutions` branch: [`solutions/lab3/`](../solutions/lab3), from today.
 
-- **[A](../solutions/lab3/ex_A_solution.ipynb) — On/off with a Gaussian constraint**: the auxiliary Poisson measurement against its Gaussian approximation, and why they differ for a control region with few counts (A1, A2)
-- **[B](../solutions/lab3/ex_B_solution.ipynb) — `ModelConfig` and hypothesis test**: POI, nuisance parameters, observables, global observables; reading the interval and the test of the background-only hypothesis (B1–B3)
+- **[A](../solutions/lab3/ex_A_solution.ipynb) — On/off with a Gaussian constraint**: the auxiliary Poisson measurement against its Gaussian approximation, and why they differ for a control region with few counts (A2, A3)
+- **[B](../solutions/lab3/ex_B_solution.ipynb) — `ModelConfig` and hypothesis test**: POI, nuisance parameters, observables, global observables; reading the interval and the test of the background-only hypothesis, comparison with the counting formulae (B1–B4)
 - **[C](../solutions/lab3/ex_C_solution.ipynb) — Correlated systematics**: from the covariance matrix to its rank and to the independent nuisance parameters of the model (C1–C3)
 
 Goal: clear the open questions before moving from counting models to shape models.

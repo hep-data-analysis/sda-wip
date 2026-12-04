@@ -323,7 +323,7 @@ $$\Sigma = U\Lambda U^T = A A^T, \qquad A = U\sqrt{\Lambda} \quad (\text{keeping
 - **Rank reduction:** we need **one $\theta_k$ per non-zero eigenvalue $\lambda_k$** ($\text{rank}(\Sigma)$), never more than the number of channels
 - **In RooFit (C++ / Python):** once $A$ is known, you only need linear `RooFormulaVar` expressions and 1D `RooGaussian` constraints
 
-*This is what HistFactory, `pyhf`, and LHC combinations do under the hood.*
+*Independent nuisance parameters are the input that HistFactory and `pyhf` expect.*
 
 ---
 

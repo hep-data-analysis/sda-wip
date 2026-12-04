@@ -1,17 +1,19 @@
-# Lab 4 — Speaker Script (v3: one model, three ways)
+# Lab 4 — Speaker Script
 
-*Companion of lab4_v3.md (24 slides) and lab4_cls.md (Talk B, 5 slides). Notebook: ex_A1_v3.*
+*Companion of `lab4.md` (34 slides, 4 of them marked "optional: can be skipped"). Notebook: `course/lab4/exercise.ipynb`, Parts A, B, C.*
 
 ## Notes for today
 
 *How to use the scripts, survival phrases and pronunciation help: see `how-to-use-and-pronunciation-private.md`.*
 
-- Today: **one model written three ways**. First the analytic model in RooFit, line by line, with fit, workspace and three RooStats calculators. Then templates extracted from the model (given). Then the same model in HistFactory, with the same calculators. A2 and B are optional.
-- Submission: **A1** on Virtuale. In total: 2 of 3 notebooks in Labs 1–3, plus A1.
-- Guiding idea: the full model of Lab 3 and the binned model are the same likelihood. The notebook is linear on purpose: no function builds the model, so the students can follow the reasoning. The only function, `analyse`, repeats the calculators.
-- Before the lab: run `ex_A1_v3` from the top in the Codespace. Delicate points: `RooSimultaneous` with `Index/Import`, `createHistogram` from `RooDataHist`/`RooDataSet`, the snapshots and the order of the arguments of the calculators, the HistFactory parameter names. The tolerances of the checks (0.5σ, 15 %, 0.1, 0.3) are provisional: recalibrate them on your numbers. In this script the numbers are marked "to verify".
-- If you are late: skip the optional binned fit; the asymptotic calculator (1.8b) can be skipped in class.
-- Words to add to the pronunciation file: snapshot = SNAP-shot, asymptotic = ass-im-TOT-ik, Barlow = BAR-low, Beeston = BEE-stun.
+- Today: **one model, written twice**. Part A: the analytic model in RooFit, with a signal region, a control region as a second channel, and constraints on two physical nuisance parameters, the efficiency $\epsilon$ and the slope $\lambda$. Part B: the RooStats calculators, in a cell already written. Part C: templates from the model, the same model in HistFactory, comparison.
+- The templates are an **intermediate step**, not a third model. In a real analysis they come from the simulation.
+- Message to repeat (slides 14, 19, 28, 31): **RooFit, RooStats and HistFactory are the engines under the statistical frameworks of the LHC experiments**; for this reason they are developed and tested continuously.
+- Submission: **`exercise.ipynb`, Parts A, B and C**, on Virtuale. Everything marked *optional* is not required: the optional notebooks (`optional_oscillations`, `optional_cms_h4l`), the binned fit, the questions on `StatError`.
+- 12:50–13:00: **feedback questionnaire**. The teaching activities end at 12:50.
+- Before the lab: run `exercise_solution.ipynb` from the top in the Codespace, and, if the model changes, `slides/img/make_lab4_figures.py` from its folder to regenerate the three figures of `lab4.md`. Delicate points: `RooSimultaneous` with `Index`/`Import`; `RooSimultaneous` **on top**, the constraints inside the SR channel; the order of the arguments of the calculators, and `SetOneSidedDiscovery` (discovery) against `SetOneSided` (limit); the HistFactory names `channelCat`, `obs_x_SR` (comparison plot, C.4). The solution was run with ROOT 6.40.04 (seeds 12345, 777, 2024): all 36 checks PASS; the numbers below come from these runs.
+- Notation: nominal yields $N_s=100$, $N_b=2000$, CR/SR ratio $\tau=0.25$ (code: `N_S`, `N_B`, `TAU`). The slope is $\lambda$ (code: `slope`); the global observables are $a_\epsilon$, $a_\lambda$ (code: `glob_eps`, `glob_slope`). In HistFactory: `alpha_eff`, `alpha_shape`.
+- Words to add to the pronunciation file: snapshot = SNAP-shot, asymptotic = ass-im-TOT-ik, standardised = STAN-dar-dized, Barlow = BAR-low, Beeston = BEE-stun.
 
 ## New phrases for today
 
@@ -22,263 +24,337 @@
 | Read | Please read the first error line. | Leggete la prima riga dell'errore |
 | Same | Are the two numbers the same? How close? | I due numeri coincidono? Quanto? |
 | Why | Why do you think they differ? | Perché secondo voi differiscono? |
-| Upload | Please upload notebook A1 on Virtuale. | Caricate il notebook A1 su Virtuale |
-| Feedback | Please fill the short form before you leave. | Compilate il modulo prima di uscire |
+| Skip | We skip this slide: it is in your copy. | Saltiamo questa slide: è nella vostra copia |
+| Upload | Please upload the exercise notebook on Virtuale. | Caricate il notebook dell'esercizio su Virtuale |
+| Feedback | Please fill the questionnaire now. | Compilate ora il questionario |
 
 ---
 
-## 0:00 — Recap and solutions of Lab 3 (slides 1–5, 20 min)
+## 9:15 — Recap and solutions of Lab 3 (slides 1–5, 20 min)
 
-**SAY (slide 1):** Good morning, and welcome to the last lab. This is Lab 4: HistFactory, and the upper limit. Today we write one model in three ways. First with formulas. Then we take histograms out of it. Then we write the same model again, from the histograms, with HistFactory. If the results agree, we understand what HistFactory does. \[PAUSE\] Today you submit notebook A1.
+**SAY (slide 1):** Good morning, and welcome to the last lab. Today: shape models, HistFactory, and limits. \[PAUSE\] We write one model twice. First with formulas, in RooFit. Then from histograms, with HistFactory. In the middle, we ask the model three questions with RooStats. \[PAUSE\] Today you submit one notebook: the exercise, Parts A, B and C. At ten to one, ten minutes for the questionnaire.
 
-*IT: ultimo lab; un modello scritto a formule, poi dai template con HistFactory; devono dare gli stessi risultati; si consegna A1.*
+*IT: ultimo lab; un modello scritto due volte (formule, istogrammi); in mezzo RooStats; si consegna un notebook; alle 12:50 questionario.*
 
 **\[DO\] slide 2 — Recap**
 
-**SAY:** Three short questions. Please answer in pairs, for two minutes. One: constraint term, or auxiliary measurement. Which one do you use, and when? Two: one source of systematic uncertainty moves three channels. How many nuisance parameters do you need? Three: which tool for a discovery, which for an upper limit?
+**SAY:** Four short questions, all on Lab 3. Please discuss in pairs, for two minutes, then we compare. One: auxiliary measurement or constraint term. What is the difference, and when do you use each? Two: in the on/off model, why is the control region a data channel, and not a Gaussian constraint? Three: what is a global observable? What happens to it in the fit, and in the toys? Four: one source of systematic uncertainty moves three channels. How many nuisance parameters do you need?
 
 **Expected answers:**
 
-1. Measurement if you have the control data; constraint if you only have its result.
-2. One: a fully correlated source needs one nuisance parameter. In general, the rank of the covariance matrix.
-3. Discovery: p-value of the background-only hypothesis. Upper limit: CLs, with the HypoTestInverter.
+1. Measurement if you have the control data: you write its likelihood. Constraint if you only have its result: a Gaussian around the parameter. The second approximates the first.
+2. The control region has observed counts: its Poisson is part of the data. The Gaussian is good only for many counts; with few counts it overstates the significance.
+3. A fixed number that stands for an auxiliary measurement we did not perform: it comes from an external result. Constant in the fit, re-generated in the toys.
+4. One: a fully correlated source needs one nuisance parameter. In general, the rank of the covariance matrix.
 
 **\[DO\] slide 3 — Recap: answers (3 min)**
 
-**SAY:** Here are the answers. \[PAUSE\] One: the auxiliary measurement when you have the control data, the constraint term when you only have its result. Two: one nuisance parameter if the source is fully correlated. In general, the rank of the covariance matrix. Three: a discovery is the p-value of the background-only hypothesis, an upper limit is CLs. **Today we use all three ideas in one model.**
-
-*IT: risposte sulla stessa slide; oggi tutte e tre le idee in un solo modello.*
+**SAY:** Here are the answers. \[PAUSE\] One: the auxiliary measurement when you have the control data, the constraint term when you only have its result. Two: the control region contains counts, so it is part of the data; the Gaussian is only an approximation, and with few counts it is too optimistic. Three: a global observable is a proxy for an auxiliary measurement we did not do. It is constant in the fit, and it is thrown again in each toy. Four: one nuisance parameter if the source is fully correlated; in general, the rank of the covariance matrix. \[PAUSE\] **Today: the same ideas, first in a model of event distributions, then with binned templates, histograms. And one new thing: upper limits with CLs.**
 
 **\[DO\] slide 4 — Solutions of Lab 3 (15 min)**
 
-**SAY:** Now the solutions of Lab 3. I show the cells that were the hardest for you. \[PAUSE\] Open the solution notebooks, run them from the top, and go to the key cells. One minute of explanation and one question for each.
+**SAY:** Now the solutions of Lab 3. I show the cells that were the hardest for you. One minute of explanation and one question for each.
 
 - **Exercise A (4 min).** A1: the two model builders. A2: the significance. **Ask:** with a poor control region, what happens to the significance? **Expected:** it decreases, because the uncertainty on the background grows.
 - **Exercise B (5 min).** B1: the workspace and the ModelConfig. B3: the significance of the background-only hypothesis. **Ask:** what is in a ModelConfig? **Expected:** the parameters of interest, the nuisance parameters, the observables, and the global observables.
 - **Exercise C (6 min).** Two channels: C1 covariance and diagonalisation, C3 the scan of the correlation. **Ask:** how many nuisance parameters for rho equal to one? **Expected:** one, the rank of the covariance matrix.
 - If a student asks for another cell, show it. The solutions are in the solutions branch, from today.
+- **Close (SAY):** The goal is to clear the open questions now, before we move from counting models to shape models.
 
 **\[DO\] slide 5 — Schedule**
 
-**SAY:** This is our plan. Talk A. Then hands-on A1, in two parts, with a short talk on the upper limit in the middle. **Before each part, we write the first lines together, live, for five minutes.** Then the open lab: you finish A1, and if you want, the optional binned fit, A2 and exercise B. At a quarter to one, the wrap-up and the feedback form.
+**SAY:** This is our plan. Talk A, and Part A of the notebook: the analytic model. Break. Talk B, and Part B: you run the calculators and read the results. Talk C, and Part C: templates and HistFactory, in two halves with a break in the middle. **Before Part A and Part C, we write the first lines together, live, for five minutes.** At twenty to one, what to do next. At ten to one, the questionnaire.
 
 ---
 
-## 0:20 — Talk A: Why HistFactory (slides 6–14, 15 min)
+## 9:35 — Talk A: a shape model with a signal and a control region (slides 6–10, 20 min)
 
-*Time-box: 15 minutes, plus the 5-minute live coding. If you are late, say the bold line of each slide, skip slide 13 (finite MC statistics) and say slide 14 in ten seconds.*
+*Time-box: 20 minutes, plus the 5-minute live coding. If you are late, say the bold line of each slide.*
 
-**\[DO\] slide 7 — Why HistFactory**
+**\[DO\] slide 7 — From counts to distributions**
 
-**SAY:** This is the full model of Lab 3. A Poisson for the number of events, the product of the densities of the marks, and the constraints. \[PAUSE\] **To write it, we need the density f and the expected number nu in closed form.** In a real analysis we do not have them. The shape comes from a complex Monte Carlo simulation: only histograms. \[PAUSE\] Shape and normalisation change with the parameters. Every systematic has its own constraint. One source moves several samples and channels together. And the simulation has a finite number of events: the histogram itself is uncertain. \[PAUSE\] **HistFactory is the standard recipe that writes this likelihood from histograms.** The reference is the note CERN-OPEN-2012-016. The same model exists in Python, in pyhf.
+**SAY:** In Lab 3 the data were counts. Today each event has a measured invariant mass, m. The model predicts two things: the number of events, and their distribution in m. \[PAUSE\] The likelihood is the extended likelihood of Lab 1: a Poisson for the number of events, times the density of each event. Times the constraints of Lab 3. The a j are the global observables: fixed numbers that stand for an auxiliary measurement we did not perform. \[PAUSE\] **Today we put these two pieces in one model, with a signal region and a control region.**
 
-*IT: modello completo richiede f e ν in forma chiusa; nella realtà solo istogrammi da MC; forma e normalizzazione dipendono dai parametri; sistematiche correlate; statistica finita. HistFactory = ricetta standard.*
+*IT: Lab 3 = conteggi; oggi ogni evento ha una massa: il modello predice quanti eventi e come sono distribuiti in m; verosimiglianza estesa (Lab 1) × vincoli (Lab 3); a_j = proxy di una misura ausiliaria non fatta; oggi un solo modello con SR e CR.*
 
-**\[DO\] slide 8 — One model, three ways**
+**\[DO\] slide 8 — The signal region**
 
-**SAY:** Today we do an experiment. Step one: we write a model with formulas, in RooFit. It has a signal, a background, a control region, the signal strength mu, and two nuisance parameters with constraints. We fit it. We build the workspace. And we run three RooStats calculators. \[PAUSE\] Step two: from this model we extract histograms. \[PAUSE\] Step three: we forget the formulas. We build the same model with HistFactory, from the histograms, and we run the same calculators. \[PAUSE\] **If we did it right, the two give the same result.** \[PAUSE\] And in a real analysis? **The analytic model almost never exists.** The simulation of the experiment produces the histograms. Step three is what you do then. \[PAUSE\] Look at the table. The signal yield: mu times N, times one plus ten percent of alpha. In HistFactory: a NormFactor, and an OverallSys. The shape of the background: an exponential whose slope depends on alpha. In HistFactory: a HistoSys. The background rate: a free scale factor k b, in the signal region and in the control region. In HistFactory: the same NormFactor, with the same name, in two channels. **Look at the names: mu, k b, alpha eff, alpha shape. The same on both sides.**
+**SAY:** The signal region. **This is a toy example**, Higgs-like: a Gaussian peak at 125 GeV, on a falling exponential background. \[PAUSE\] The yields are formulas. The signal: mu, times the efficiency epsilon, times N s. The background: k b times N b. N s and N b are constants: the nominal yields, one hundred and two thousand. The shape of the background depends on its slope, lambda. \[PAUSE\] Mu is the signal strength, the parameter of interest: mu equal to zero is background only, mu equal to one is the nominal signal. K b is the background normalisation: a free nuisance parameter, nominal one; the data fix it. Epsilon and lambda are nuisance parameters, known from external results. **In RooFit: a RooAddPdf with one yield for each component. This is Lab 1.**
 
-*IT: tre passi: modello analitico (fit, workspace, tre calcolatori), template estratti dal modello, stesso modello in HistFactory con gli stessi calcolatori. Nella realtà il modello analitico quasi non esiste. Tabella di corrispondenza, stessi nomi.*
+*IT: esempio giocattolo; ν_s = μ ε N_s, ν_b = k_b N_b, con N_s = 100, N_b = 2000 costanti; μ = 0 solo fondo, μ = 1 segnale nominale; k_b libero (nominale 1); pendenza λ; RooAddPdf con due yield come nel Lab 1.*
 
-**Ask the class:** Why do we do this, if in a real analysis we have only the histograms? **Expected:** to be sure that we understand what HistFactory computes: here we know the answer.
+*(Point at the figure: the background, red dashed, and the peak.)*
 
-**\[DO\] slide 9 — From the full model to the binned model**
+**\[DO\] slide 9 — The control region is a second channel**
 
-**SAY:** Now the dictionary. Events and marks become bins of a histogram. The Poisson for n, times the product of the densities, becomes a product of Poisson terms, one for each bin and each channel. The components of Lab 1 become samples. The analytic shape becomes a template histogram. \[PAUSE\] The parameters split in three kinds. Free parameters, phi. Constrained parameters, alpha, with a Gaussian. And gamma, for the finite statistics of the simulation, with a Poisson. \[PAUSE\] **Each sample, in each bin, is the template times a product of factors. One factor for each kind of parameter.**
+**SAY:** How do we know k b? From a control region: a region with only background. Its expected count is tau times k b times N b: tau is zero point twenty-five, a quarter of the background of the signal region. This is the on/off problem of Lab 2, with the same tau. \[PAUSE\] Look at the likelihood. The signal region: events with their mass. The control region: one count. **The same k b in both. This is what links them.** \[PAUSE\] **The control region contains data. It is a channel, not a constraint added by hand.** \[PAUSE\] In RooFit, each event gets a label: SR or CR. This label is a RooCategory. RooSimultaneous takes one model for each label, and uses for each event the model of its channel.
 
-*IT: dizionario: eventi → bin; prodotto di densità → prodotto di Poisson per bin e canale; componenti → sample; f analitica → template; φ liberi, α vincolati, γ statistica MC.*
+*IT: CR = on/off del Lab 2; contiene dati: è un canale, non un vincolo aggiunto a mano; stesso k_b; RooCategory + RooSimultaneous.*
 
-**\[DO\] slide 10 — Reading nu: the modifiers**
+**Ask the class:** Why not a Gaussian constraint on k b? **Expected:** because we have the data of the control region: we use the measurement, not its summary.
 
-**SAY:** The four factors. Phi: NormFactor, a free scale factor, with no constraint. Eta: OverallSys, the normalisation, with a Gaussian constraint. Sigma: HistoSys, the shape, between a down and an up histogram. Gamma: StatError, one factor for each bin. In the exercise we use the first three; StatError is the next step, on the next slides. \[PAUSE\] **The same name in two channels is the same parameter. This is a control region: the on/off problem of Lab 2, with histograms.**
+**\[DO\] slide 10 — Constraints: as in Lab 3**
 
-**\[DO\] slide 11 — Templates: from the model, from a simulation**
+**SAY:** The efficiency and the slope are known from external results. As in Lab 3: constraint terms, a Gaussian of the global observable, around the parameter. The efficiency is one, plus or minus ten percent. The slope is minus zero point zero three, plus or minus zero point zero zero five. \[PAUSE\] Look at the table. Mu: free, the parameter of interest. K b: free, measured by the control region. Epsilon: constrained, it changes the rate of the signal. **Lambda: constrained, and it changes the shape of the background. This is the new point: a nuisance parameter that changes a shape. It is constrained in the same way.** \[PAUSE\] In RooFit, the constraints multiply the model of the signal region, once. RooSimultaneous stays on top. This is also the structure that HistFactory builds.
 
-**SAY:** Where do the templates come from? Today, from the model itself. A function of RooFit, generate binned, with the option expected data: it gives the expected content of each bin, without fluctuations. \[PAUSE\] We move the nuisance parameter alpha shape to plus one, and we generate again: this is the up template. Minus one: the down template. The control region is one bin, with the expected number. \[PAUSE\] **In a real analysis the templates come from a simulation: only histograms, no formula. The model is the same: only the origin of the templates changes.** The up and down histograms come from the same events, reweighted, in one loop. There is a course of the ROOT Team in the optional folder, that shows it.
-
-*IT: template = generateBinned con ExpectedData; up/down spostando α_shape a ±1; CR un bin. Nella realtà i template vengono da simulazione; il modello è lo stesso.*
-
-**\[DO\] slide 12 — Same likelihood? What can differ**
-
-**SAY:** A warning before we start. The two models are the same likelihood, but small differences are possible. \[PAUSE\] First, events against counts. The analytic fit uses the position of each event. HistFactory uses only the bin. We expect a slightly larger error from HistFactory. \[PAUSE\] Second, the interpolation. HistoSys and OverallSys interpolate between templates. The exact exponential is not linear. For small variations, the difference is small. \[PAUSE\] Third, the absolute value of the negative log-likelihood has constants. We compare parameters and errors. \[PAUSE\] **At the end, an optional cell fits the analytic model to the binned data, with the pdf integrated in each bin. It should be as close to HistFactory as the interpolation allows.**
-
-*IT: differenze attese: eventi vs conteggi, interpolazione, costanti nell'NLL; cella opzionale con IntegrateBins.*
-
-**\[DO\] slide 13 — Finite MC statistics (next step)**
-
-**SAY:** One last point: the next step in a real analysis. A template from a simulation is the sum of the weights of the events in a bin. Its uncertainty is the square root of the sum of the squared weights. \[PAUSE\] The factor gamma is a nuisance parameter with an auxiliary measurement. It is the on/off problem of Lab 2: the Monte Carlo is the control region. The method is from Barlow and Beeston. \[PAUSE\] **Our analytic model has no gamma: the shape is exact. StatError is a systematic of the template method.** A warning: ROOT freezes gamma if the relative error is below five percent, and the default constraint is Gaussian. So we set both explicitly. We do not do it today.
-
-*IT: template da MC = somma pesi, errore = √Σw²; γ_b con misura ausiliaria Poisson (on/off del Lab 2, MC come CR; Barlow–Beeston). Il modello analitico non ha γ. Soglia 0.05 e vincolo gaussiano di default. Non si fa oggi.*
-
-**\[DO\] slide 14 — Same likelihood, different file format**
-
-**SAY:** One remark. In pyhf, the same model is written in JSON. The two implement the same likelihood, and the experiments cross-check them. **What you learn today is what ATLAS and CMS use to publish their models.**
+*IT: vincoli gaussiani come nel Lab 3, da risultati esterni, sui parametri fisici ε e λ; novità: λ cambia una forma; il vincolo è identico; i vincoli moltiplicano il modello della SR, una volta; RooSimultaneous in cima, come in HistFactory.*
 
 ---
 
-## 0:35 — Live coding A1, part 1: the control region (5 min)
+## 9:55 — Live coding, Part A: the control region (5 min)
 
-**\[DO\]** Open the notebook ex A1 v3. Run the setup cell and the cells 1.1 and 1.2 (parameters, signal and background), already written. Open cell 1.3 (the control region). We fill the TODO line on the screen, then the constraint of cell 1.4. Students may follow, but it is not required.
+**\[DO\]** Open `exercise.ipynb`. Run the setup cell, A.1, and the solution of A.2 from your copy, or skip A.2 on the screen. Open A.3. Write the two lines on the screen. Students may follow, but it is not required.
 
-**SAY:** Look at what is written. The observable m. The signal strength mu: this is the parameter of interest. A free parameter k b, the scale of the background. And two nuisance parameters, alpha eff and alpha shape. \[PAUSE\] Now the signal region. The yield of the signal is a formula: mu times N, times one plus ten percent of alpha eff. The background yield: k b times N. The shape of the background: an exponential, whose slope is a formula of alpha shape. And the extended pdf, with the two yields: this is Lab 1. \[PAUSE\] Now the control region. A flat pdf, extended: it has no information, only the number of events. **The line that we write: the yield is tau, times k b, times N. The same k b as in the signal region. This is what links the two channels.** \[PAUSE\] The constraint of alpha eff is written: a Gaussian of the global observable around alpha, width one. **We write the other one: the same, for alpha shape.** \[PAUSE\] Now run the next cells. A simultaneous pdf, with the two channels, times the two constraints. Data generated from the model, one dataset, and the fit.
+**SAY:** Look at A.1: the observable m, mu, k b, epsilon, the slope. The ranges are for the minimiser. \[PAUSE\] A.2 is your work: the signal region, as in Lab 1. \[PAUSE\] Now the control region, A.3. A flat pdf: no shape information, only the count matters. **The yield: TAU, times N B, times k b. The same k b as in the signal region.** The constant goes into the formula string with an f-string. \[PAUSE\] Then a RooAddPdf with one pdf and one yield. It is extended. There is also RooExtendPdf, which does the same for one component; we do not need it.
 
-*IT: riempi dal vivo `ncr = RooFormulaVar("ncr", "@0*%g" % (TAU*N_BKG0), RooArgList(kb))` (stesso kb della SR = legame fra i canali) e il vincolo di alpha_shape (come quello di alpha_eff). Poi si lancia: simultanea × vincoli, dati, fit.*
+*IT: scrivi dal vivo `ncr = RooFormulaVar("ncr", f"{TAU * N_B}*@0", RooArgList(kb))` e `model_cr = RooAddPdf("model_cr", "model_cr", RooArgList(flat), RooArgList(ncr))`. Stesso kb = legame fra i canali.*
 
-**Expected (to verify on your machine):** the fit converges; mu and k b close to one; the checks of the cell say PASS. **If it fails:** the first line of the error tells which object is missing; check that the cells above have run.
+**Expected:** the checks of A.3 say PASS (CR yield `TAU * N_B` = 500, depends on `kb`).
 
 ---
 
-## 0:40 — Hands-on A1, part 1 (slide 16, 45 min)
+## 10:00 — Hands-on A (slide 11, 35 min)
 
-**\[DO\] slide 16 — Exercise A1, part 1**
+**\[DO\] slide 11 — Hands-on A**
 
-**SAY:** Now it is your turn. Notebook A1, part one. \[PAUSE\] Read the model from the top, line by line: for each line, think of the HistFactory line that corresponds. Then the fit. Look at the table of the parameters, and the plot of the signal region. Then the workspace and the ModelConfig: remember Lab 3, the role of each variable. \[PAUSE\] Forty-five minutes. If a cell fails, tell me immediately. After the break we run the calculators.
+**SAY:** Now it is your turn. Part A of the notebook. \[PAUSE\] The TODO comments tell you which class and which arguments, not the line. After each TODO there is a check: if it says PASS, go on. \[PAUSE\] Signal region, control region, constraints, the simultaneous model. Then generation, fit and plot are given. Then the ModelConfig: remember, the observables are two, the mass and the channel. Thirty-five minutes.
 
-*IT: parte 1: leggere il modello, fit, workspace e ModelConfig (ruoli come nel Lab 3).*
+*IT: i TODO dicono classe e argomenti, non la riga; dopo ogni TODO un check; generazione, fit e plot dati; ModelConfig con due osservabili.*
 
 **While walking around:**
 
-- Which line makes the control region measure k b? (The yield with k b.)
-- Why is the pdf of the control region flat? (Only the count matters.)
-- What are the global observables? Why constant?
-- Does the fit converge? What are the errors on k b and on alpha shape?
-- What is in the ModelConfig? (POI, nuisance, observables, global observables.)
+- A.2: the names of the RooFit objects must be `nsig`, `sig`, `bkg`... later cells use them (`Components("bkg")`).
+- A.4: `RooGaussian(name, title, x, mean, sigma)`: x is the global observable, the mean is the parameter. (The Gaussian is symmetric: swapped arguments give the same number, but not the same meaning.)
+- A.5: first `model_sr_c` = SR model times the two constraints, then `pdf.addPdf(model_sr_c, "SR")` and `pdf.addPdf(model_cr, "CR")`: the label must be the one of the category. Why the constraints in one channel only? (In both, they would be counted twice.)
+- A.6: does the fit converge? Is the error on k b small? Why? (The CR has 500 events: $\sigma_{k_b}\approx0.02$.) Seed 12345 gives $\hat\mu=0.63\pm0.23$; other seeds 1.00, 1.05.
+- A.7: why is the category an observable? (Each event carries its channel; RooStats needs it to generate toys.)
 
-**At the end (SAY):** Let's stop. \[PAUSE\] **The model has four kinds of ingredients: the parameter of interest, a free nuisance parameter, constrained nuisance parameters, and a control region. Remember them: HistFactory has a modifier for each.** *(Numbers: to verify on your machine.)*
+**If they are late (after 25 min):** give the solution of A.2 on the screen. It is Lab 1.
 
----
+**At the end (SAY):** Let's stop. \[PAUSE\] **The model has four kinds of ingredients: the parameter of interest, a free nuisance parameter with a control region, a rate systematic, a shape systematic. Remember them: in Part C, HistFactory has a modifier for each.**
 
-## 1:30 — BREAK (10 min)
+**\[DO\] slide 12 — Key Takeaways A (1 min)**
 
-**SAY:** Let's take a short break. We restart at 10:40.
-
----
-
-## 1:40 — Talk B: from the model to a result (lab4\_cls.md, slides 1–5, 10 min)
-
-*Time-box: 10 minutes, plus the 5-minute live coding. Open the file `lab4_cls.md` before the break. The slide 21 of lab4\_v3.md only points to it.*
-
-**\[DO\] slide 2 — One workspace, three questions**
-
-**SAY:** Welcome back. As in Lab 3, three questions with one likelihood. How significant is the excess? How large is mu? Nothing is seen: how large can mu be? The first two you know. Today, the third.
-
-**\[DO\] slide 3 — Why CLs**
-
-**SAY:** We want an upper limit. We use a test statistic q mu, large for data that look like background. \[PAUSE\] The p-value p s plus b is the probability of a value as large or larger, for the signal hypothesis. If it is below five percent, we exclude mu. \[PAUSE\] **But if the experiment has no sensitivity, a downward fluctuation of the background excludes mu, even a signal that we could never see.** \[PAUSE\] The solution: CLs, equal to p s plus b divided by CL b, the same probability under the background-only hypothesis. After a downward fluctuation of the background, CL b is small too, the ratio is larger, and the limit is more conservative. **CLs is conservative where the sensitivity is poor.** We exclude mu if CLs is below five percent. The limit is the largest mu with CLs above five percent: we scan mu.
-
-*IT: q_μ grande per dati da solo fondo; p_{s+b}; senza sensibilità una fluttuazione in basso esclude μ. CLs = p_{s+b}/CL_b, conservativo; limite = massimo μ con CLs ≥ 0.05, scan.*
-
-**\[DO\] slide 4 — Expected limit and bands**
-
-**SAY:** Two numbers. The observed limit uses the data. The expected limit is the median of the limits of many background-only experiments; the bands are the one and two sigma quantiles. \[PAUSE\] **If the observed limit is below the expected one, the data fluctuated below the background expectation.** In our toy the data contain a signal: we expect the observed limit above the expected one. We use the asymptotic formulae: fast, good for large counts. With few counts, toys.
+**SAY:** Three points. A shape model says how many events and where. A control region is a channel with data. A nuisance parameter can change a shape. And for RooFit: the category, RooSimultaneous on top, and the constraints in a RooProdPdf with the model of the signal region.
 
 ---
 
-## 1:50 — Live coding B: the calculators (5 min)
+## 10:35 — BREAK (10 min)
 
-**\[DO\]** Open the notebook ex A1 v3, cells 1.8. Show slide 18 (three calculators). The first cell, the profile likelihood, is written. We fill the TODO lines of the asymptotic calculator and of the scan.
-
-**SAY:** Three questions, three calculators. The first, the profile likelihood: you know it from Lab 3. It gives the interval, and the significance. \[PAUSE\] The second, the asymptotic calculator. It needs two ModelConfigs: signal plus background, with mu equal to one, and background only, with mu equal to zero. **Each has a snapshot: the value of mu that defines the hypothesis.** Look at the two lines. \[PAUSE\] **The line that we write: the calculator, with the data, the alternative, which is signal plus background, then the null, which is background only.** One-sided. And the significance. \[PAUSE\] The third: the limit. Now the null is signal plus background, and the alternative is background only. **The order of the arguments is inverted. This is a classical mistake.** The HypoTestInverter, ninety-five percent, use CLs. And the line that we write: set fixed scan, thirty points, from zero to three. Run it. We read the observed limit, the expected one, and we plot the scan.
-
-*IT: riempi `AsymptoticCalculator(data_ws, mc, mc_b)` (alt = S+B, null = B) e `inv.SetFixedScan(30, 0.0, 3.0)`. Due ModelConfig con snapshot; ordine invertito fra Z0 e limite.*
-
-**Expected (to verify on your machine):** Z from the profile likelihood and from the asymptotic calculator are close; the scan runs in about a minute; the observed limit is above the expected one. **If it fails:** check the snapshots and the order of the arguments. If the limit is at the edge of the scan, widen the range.
+**SAY:** Let's take a short break. We restart at quarter to eleven.
 
 ---
 
-## 1:55 — Hands-on A1, part 2 (slide 17, 50 min)
+## 10:45 — Talk B: from the model to a result (slides 13–15, 10 min)
 
-**\[DO\] slide 17 — Exercise A1, part 2**
+*Time-box: 10 minutes. Slide 15 can be skipped: say it in one sentence.*
 
-**SAY:** Part two. First, finish the three calculators. Then the templates: the cell is given. Read it: generate binned, with expected data, and the up and down templates. Check that the totals are the yields. \[PAUSE\] Then the main part: the HistFactory model. Six lines, one for each modifier. The NormFactor mu on the signal. The NormFactor k b on the background, in the signal region and in the control region, with the same name. The OverallSys and the HistoSys. Look at the table of the first slides: every line has a counterpart. \[PAUSE\] Then the fit: compare it with the analytic one. And the same calculators, with the function analyse. About a minute. Compare the tables. \[PAUSE\] Fifty minutes. If you are late, skip the asymptotic calculator.
+**\[DO\] slide 14 — Three questions, three calculators**
 
-*IT: calcolatori, template (dati), modello HistFactory (6 righe), fit, stessi calcolatori con `analyse`, confronto.*
+**SAY:** We have a model and data. Now we ask three questions. \[PAUSE\] What is mu? An interval: the ProfileLikelihoodCalculator. Is there a signal? The significance of mu equal to zero: the profile likelihood again, or the AsymptoticCalculator. How large can mu be? An upper limit with CLs: the HypoTestInverter. \[PAUSE\] The asymptotic calculator needs two ModelConfigs, with a snapshot of mu: mu equal to one, signal plus background; mu equal to zero, background only. **And the order of the arguments is inverted between discovery and limit. For the limit, the null hypothesis is signal plus background.** The test statistic changes too: q zero for the discovery, SetOneSidedDiscovery; q mu for the limit, SetOneSided. \[PAUSE\] These are the same tools that the LHC experiments run on their models.
+
+*IT: tre domande, tre calcolatori; snapshot di μ; ordine invertito: per il limite l'ipotesi nulla è S+B; statistica: q_0 (SetOneSidedDiscovery) per la scoperta, q_μ (SetOneSided) per il limite; stessi strumenti degli esperimenti LHC.*
+
+**\[DO\] slide 15 — Why CLs (optional: can be skipped)**
+
+**SAY (short version):** CLs divides the p-value of signal plus background by the p-value of background only. **Where the experiment has no sensitivity, it does not exclude a signal it cannot see.** The expected limit is the median over background-only experiments, with bands at one and two sigma.
+
+**SAY (long version, if on time):** read the three formulas: p s plus b, CL b, their ratio. A signal is excluded if CLs is below five percent. The limit is the largest mu not excluded: we scan mu. Then the expected limit and the bands.
+
+*IT: CLs = p_{s+b}/CL_b, non esclude segnali a cui l'esperimento non è sensibile; limite atteso = mediana su esperimenti solo fondo, bande ±1, ±2σ.*
+
+---
+
+## 10:55 — Hands-on B (slides 16–17, 15 min)
+
+**\[DO\] slide 16 — Hands-on B**
+
+**SAY:** Part B. The cell is written: run it. It takes about a minute. \[PAUSE\] Then read the output and answer the four questions. \[PAUSE\] **The cell is in sequence, line by line, no functions: in Part C you will copy it and change only the names.**
+
+**Expected (ROOT 6.40, depends on the seed):** seed 12345: interval [0.40, 0.87], $Z_0=2.92$, limit observed 1.04, expected 0.44. Other seeds: $\hat\mu\approx1$, $Z_0\approx4.5$, observed limit about 1.5. The two $Z_0$ are equal: both use $q_0$ and the asymptotic formula. Expected limit always about 0.45.
 
 **While walking around:**
 
-- Do the checks of the templates say PASS?
-- Which name did you give to the NormFactor in the control region? (The same: `kb`.)
-- Is the HistoSys the same total as the nominal? Why? (Pure shape.)
-- The table of the fit: how close are the two columns? Which difference is larger, the value or the error?
-- The final table: which result differs the most? Why? (Events against counts, interpolation.)
-- Is the observed limit above the expected one? Why?
+- Question 2: why are the two $Z_0$ equal? (Same test statistic $q_0$, same asymptotic formula $Z_0=\sqrt{q_0}$.)
+- Question 3: why is the observed limit above the expected one? (The data contain a signal.)
+- Question 4: `inv.SetConfidenceLevel(0.90)`.
+- If the scan is slow: wait. If it fails, check that A.7 has run without FAIL.
 
-**At the end (SAY):** Let's look at the results. \[PAUSE\] **HistFactory reproduces the analytic result: values, errors, significance and limit. It does nothing magic: it writes the likelihood that we wrote by hand.** The small differences have two sources: events against counts, and interpolation. *(Numbers: to verify on your machine.)* And in a real analysis, you start from step three: the histograms of the simulation.
+**\[DO\] slide 17 — Key Takeaways B (1 min)**
 
----
-
-**\[DO\] slide 19 — Key Takeaways from Hands-on A1 (2 min, at the end)**
-
-**SAY:** Statistics. **The same likelihood can be written with formulas or with histograms. With the templates from the same model, HistFactory reproduces the analytic result: same values, same errors, same significance, same limit, up to the events against counts and the interpolation.** Every systematic is a nuisance parameter with a constraint. A control region measures a shared normalisation. And CLs is conservative where there is no sensitivity. \[PAUSE\] Tools. RooSimultaneous, global observables, the workspace and the ModelConfig. Generate binned with expected data, and create histogram. Measurement, Channel, Sample, and the modifiers. And the three calculators.
-
-*IT: statistica: stessa verosimiglianza a formule o da istogrammi; HistFactory riproduce il risultato analitico; sistematiche = nuisance con vincolo; CR misura una normalizzazione condivisa; CLs conservativo. Strumenti: RooSimultaneous, osservabili globali, workspace/ModelConfig, generateBinned, HistFactory, tre calcolatori.*
+**SAY:** One likelihood, three questions: interval, discovery, limit. Discovery and limit swap the hypotheses. CLs protects against excluding signals that the experiment cannot see. And for RooStats: the ModelConfig with snapshots is the input of every calculator.
 
 ---
 
-## 2:45 — BREAK (10 min)
+## 11:10 — Talk C: from formulas to histograms, HistFactory (slides 18–26, 20 min)
 
-**SAY:** Let's take a short break. We restart at 11:55, with the open lab.
+*Time-box: 20 minutes, plus the 5-minute live coding. Slide 22 can be skipped. If you are late, say slide 24 in one sentence.*
+
+**\[DO\] slide 19 — Under the hood of the LHC analyses (2 min, a break for the eyes)**
+
+**SAY:** Before HistFactory, a look around. \[PAUSE\] At the top, the analyses of ATLAS, CMS and LHCb. Below, their statistical frameworks: CMS Combine, the ATLAS tools HistFitter and TRExFitter, and others. Below them: HistFactory, RooStats, RooFit. What you use today. And at the bottom, MINUIT, our minimiser of Lab 2. \[PAUSE\] **These tools are the engines of the LHC analyses. This is why they are developed and tested all the time.** New back-ends for speed, automatic differentiation, and a JSON format to publish the workspaces. \[PAUSE\] The same likelihood exists in pure Python, pyhf. ATLAS publishes its full likelihoods in this format on HEPData: you can download them and fit them.
+
+*IT: pausa visiva; schema esperimenti → framework (Combine, HistFitter, TRExFitter) → HistFactory/RooStats/RooFit → MINUIT; sono i motori delle analisi LHC, per questo sviluppati e testati continuamente; pyhf, likelihood pubblicate su HEPData.*
+
+**Ask the class:** Has anyone already seen one of these frameworks, in a thesis or an internship? *(Short: 30 seconds.)*
+
+**\[DO\] slide 20 — Why HistFactory**
+
+**SAY:** Our model in Part A needs the formulas. In a real analysis, there are no formulas. The shape comes from a complex simulation: only histograms. Shape and normalisation change with the parameters. Each systematic has its own constraint, and one source moves several samples and channels. And the simulation has a finite number of events. \[PAUSE\] **HistFactory writes the likelihood from histograms.** \[PAUSE\] Today we take the histograms out of our model: these are the templates. **The templates are not a third model. They are the input of HistFactory. In a real analysis, they come from the simulation.**
+
+*IT: senza formule, solo istogrammi; HistFactory scrive la verosimiglianza dagli istogrammi; i template non sono un terzo modello, sono l'input.*
+
+**\[DO\] slide 21 — From physical to standardised nuisance parameters**
+
+**SAY:** In Part A we used the physical parameters: epsilon, with its Gaussian of width zero point one. \[PAUSE\] Now we change the coordinate. Epsilon equals one, times one plus ten percent of alpha. The slope: lambda zero plus sigma lambda times alpha. Multiplicative for a rate, additive for a slope. \[PAUSE\] Then the Gaussian of each alpha has mean zero and width one. **Same physics, same likelihood: only the coordinate changes.** \[PAUSE\] Why? Every nuisance parameter looks the same: nominal zero, width one. Alpha equal to plus or minus one is one sigma. **And this is where HistFactory wants the up and down templates: at alpha plus and minus one.** You saw standard normal thetas in Lab 3, Exercise C.
+
+*IT: cambio di coordinata ε → α_eff (moltiplicativo), λ → α_shape (additivo); vincolo Gauss(0|α,1); stessa fisica; i template up/down si fanno ad α = ±1; θ standard già visti nel Lab 3 (C).*
+
+**\[DO\] slide 22 — Standardisation is not diagonalisation (optional: can be skipped)**
+
+**SAY (one sentence if skipped):** Standardising is one parameter at a time; diagonalising, Lab 3, makes correlated parameters independent. **HistFactory expects independent parameters: if two sources are correlated, you diagonalise before.**
+
+**\[DO\] slide 23 — Rate or shape: two modifiers**
+
+**SAY:** Two kinds of systematics. \[PAUSE\] Left: OverallSys, the efficiency on the signal. The shape does not change, only the normalisation: plus or minus ten percent. Two numbers are enough. \[PAUSE\] Right: HistoSys, the slope of the background. The total is the same, but the events move: fewer at low mass, more at high mass, for the up template. Look at the ratio below. **A shape variation needs two histograms: down and up.** \[PAUSE\] Today the templates come from the model, with generate binned and expected data. From a simulation, you reweight the same events, in one loop, with RDataFrame Vary.
+
+*IT: OverallSys = normalisation (due numeri); HistoSys = forma (due istogrammi), totale invariato, eventi spostati; template con generateBinned/ExpectedData; da simulazione con RDataFrame.Vary.*
+
+**\[DO\] slide 24 — From the full model to the binned model**
+
+**SAY:** Now the dictionary. Events become bins of a histogram. The Poisson for n, times the densities, becomes a product of Poissons, one for each bin and each channel. The components become samples. The analytic shape becomes a template. \[PAUSE\] **Each sample, in each bin, is the template times a product of factors. One factor for each kind of parameter.**
+
+**\[DO\] slide 25 — Reading nu: the modifiers of our model**
+
+**SAY:** The factors of our model. Phi, NormFactor: mu on the signal, k b on the background. Eta, OverallSys: the efficiency, called eff. Sigma, HistoSys: the slope, called shape. Gamma, StatError: not today, it is optional. \[PAUSE\] **The same name in two channels is the same parameter: k b in the signal region and in the control region. This is the control region in HistFactory.** The control region is one bin. And the constraints are built by HistFactory: alpha eff and alpha shape.
+
+*IT: φ = NormFactor (mu, kb), η = OverallSys (eff), σ = HistoSys (shape), γ = StatError (opzionale); stesso nome = stesso parametro = CR; CR a un bin; vincoli costruiti da HistFactory.*
+
+**\[DO\] slide 26 — Same likelihood? What can differ**
+
+**SAY:** At the end you compare the two models. Expect small differences. \[PAUSE\] Events against counts: the analytic fit knows the position of each event, HistFactory only the bin. Slightly larger errors in HistFactory. Interpolation: HistFactory interpolates between the templates. **Coordinates: Part A fits epsilon and lambda, HistFactory fits the alphas. Convert before comparing: this is a TODO.** And never compare the absolute value of the NLL.
+
+*IT: differenze attese: eventi vs conteggi, interpolazione, coordinate (convertire ε, λ in α: è un TODO), costanti nell'NLL.*
 
 ---
 
-## 2:55 — Open lab (slides 22–23, 50 min)
+## 11:30 — Live coding, Part C: one modifier (5 min)
 
-**SAY:** Now fifty minutes of open lab. \[PAUSE\] **Finish A1: this is the notebook that you submit.** Run it from the top, and check that every check says PASS. Then the questions at the end: they are the most important part. If you want more: the optional binned fit, at the end of A1. Or A2, a signal whose shape and rate depend on the parameters, with plain RooFit. Or exercise B, with real data from CMS. They are optional. \[PAUSE\] I walk around. Please call me early.
+**\[DO\]** In your copy, run Parts A and B (or load the solution up to C.1). Run C.1 and the template plot. Open C.3. Write the `NormFactor` of the signal and the `OverallSys`.
 
-*IT: 50 minuti di lab aperto. Finire A1 (da consegnare), poi le domande, poi cella opzionale, A2 o B.*
+**SAY:** Here are the templates: blue the nominal, red the up and the down. Look at the ratio below: the up template has fewer events at low mass and more at high mass. \[PAUSE\] Now HistFactory, C.3. A Measurement, a Channel for the signal region, a Sample for the signal with its histogram. **First line: a NormFactor called mu, nominal one, from zero to five. Second line: an OverallSys called eff, zero point nine and one point one: the factors at alpha minus one and plus one.** \[PAUSE\] The other three lines are yours: k b on the background, in both channels, and the HistoSys.
 
-**If somebody starts the optional binned fit, SAY:** The analytic fit used the events, HistFactory the bins. Here we fit the analytic model to the binned data, and the pdf is integrated in each bin. **The result should be closer to HistFactory than the unbinned one.**
-
-**If somebody starts A2, SAY (slide 22):** A different problem. A signal whose shape and rate both depend on delta m squared. HistFactory cannot write this. We use RooFit, with the template as a RooHistFunc. **Look at the second plot: the expected yield as a function of delta m squared. The parameters change the rate and the shape together.** If the fit does not converge, change the starting values.
-
-**If somebody starts Exercise B, SAY (slide 23):** CMS Open Data, Higgs to four leptons. The signal region has thirty-seven bins, one hundred two events. The control region is one bin, one hundred seventy-six events. **The ZZ background has a free normalisation, with the same name in the two channels: it is one parameter, measured by the control region.** Step four: a five percent luminosity uncertainty. **Attention: five percent is an illustrative size, not the CMS value.**
-
-*IT: Ex B opzionale. Attesi (da ricontrollare): μ≈0.98, kZZ≈0.90, Z≈3.5, [0.62, 1.43]; senza CR μ≈0.92, Z≈3.3.*
-
-**Questions to ask each student (A1):**
-
-- Which line of the analytic model corresponds to each modifier of HistFactory?
-- Where is the control region in each model? Why is k b shared?
-- Are the two significances equal? Why are they close?
-- Why is the observed limit above the expected one? What about background-only data?
-- Which differences between the analytic and the HistFactory results are expected?
-- If the background had no analytic shape, which parts could you still do?
+*IT: scrivi dal vivo `s_sig.AddNormFactor("mu", 1, 0, 5)` e `s_sig.AddOverallSys("eff", 0.90, 1.10)`; gli altri tre modifier li fanno loro.*
 
 ---
 
-## 3:45 — Wrap-up and feedback (slide 24, 15 min)
+## 11:35 — Hands-on C, first half (slide 27, 30 min)
 
-**SAY:** Let's finish the course. \[PAUSE\] You can now do four things. You can write the complete model: the marked Poisson, the nuisance parameters, the constraints, the control regions. You can build the binned version from histograms, and check that it is the same likelihood. You can fit it and validate it with toys. And you can make statements with RooStats: a significance, an interval, a limit. \[PAUSE\] Before you leave. Please upload notebook A1 of Lab 4 on Virtuale. A2 and B are optional. In total you submit two notebooks out of three for each of the first three labs, and A1 of Lab 4. The solutions of Lab 4 are published after the lab. The optional material is in the optional folder: the ROOT Team toy with the systematic variations, the TMVA demo, the speed test, and the convolution. And please fill the short anonymous feedback form. It has five questions. **Your feedback decides what I change next year.** \[PAUSE\] Thank you very much. It was a pleasure.
+**\[DO\] slide 27 — Hands-on C**
 
-*IT: 4 competenze; consegna A1 su Virtuale (A2 e B opzionali); regola 2/3 + A1; soluzioni dopo la consegna; materiale opzionale; modulo anonimo di feedback (5 domande).*
+**SAY:** Part C. First C.2: a few numbers on the templates. Rate or shape? Then C.3: the other modifiers. Then read what HistFactory has built: how many nuisance parameters? \[PAUSE\] Thirty minutes, then a break, then the comparison.
+
+**While walking around:**
+
+- C.2: are the integrals of up and down the same as the nominal? Why? (Pure shape variation.)
+- C.3: `kb` in the CR with **the same name and range** as in the SR.
+- C.3: `HistoSys`: `hs = HF.HistoSys()`, then `hs.SetName("shape")` (the constructor takes no name); low = down template, high = up template.
+- After C.3: three nuisance parameters. With four, `kb` is not shared: a different name in the CR.
+- What did HistFactory create that you did not write? (`alpha_eff`, `alpha_shape`, their global observables `nom_alpha_*` and the constraints.)
+
+---
+
+## 12:05 — BREAK (10 min)
+
+**SAY:** Short break. We restart at quarter past twelve with the comparison.
+
+---
+
+## 12:15 — Hands-on C, second half (25 min)
+
+**SAY:** Now the comparison. C.4: the fit of HistFactory, and your conversion: epsilon and lambda of Part A into alpha eff and alpha shape, with their errors. Then the table and the plot. C.5: the cell of Part B, copied, with the names of HistFactory. Then the questions. \[PAUSE\] **The question is: is it the same likelihood? How close are the numbers, and why are they not identical?**
+
+*IT: conversione ε, λ → α (con errori); tabella e plot; calcolatori sul modello HistFactory; stessa verosimiglianza? perché non identici?*
+
+**Expected (ROOT 6.40, seed 12345):** $\hat\mu$ 0.629 ± 0.231 (analytic) against 0.634 ± 0.232 (HistFactory); $\hat k_b$ 0.986 ± 0.022 in both; $\hat\alpha_{\rm shape}$ 0.225 against 0.226; interval [0.40, 0.87] against [0.41, 0.88]; $Z_0$ 2.92 against 2.96; limit 1.04 against 1.06, expected 0.44 in both. Differences of a few hundredths, also in $\hat\mu$ with other seeds.
+
+**While walking around:**
+
+- Conversion: $\hat\alpha_{\rm eff}=(\hat\epsilon-1)/0.10$, error $\sigma_{\hat\epsilon}/0.10$; $\hat\alpha_{\rm shape}=(\hat\lambda+0.030)/0.005$, error $\sigma_{\hat\lambda}/0.005$.
+- Why are the HistFactory errors slightly larger? (Counts, not events.)
+- Which difference is the interpolation? (`alpha_eff` with `OverallSys`: exponential interpolation, not linear in $\epsilon$.)
+- If the background had no formula, which parts could you still do? (All of Part C.)
+- Fast students: the optional binned fit; the `StatError` questions; the optional notebooks.
+
+**\[DO\] slide 28 — Key Takeaways C (2 min)**
+
+**SAY:** The same likelihood, with formulas or with histograms: the results agree, up to events against counts and the interpolation. A systematic is a nuisance parameter; standardised, plus or minus one gives the templates. Rate and shape are different variations. And for the tools: Measurement, Channel, Sample, the modifiers, and a workspace ready for the calculators. **The same engines run under the LHC frameworks.**
+
+---
+
+## 12:40 — What next (slides 29–33, 10 min)
+
+*Slides 29 and 30 are optional: say one sentence each, or skip to slide 31.*
+
+**\[DO\] slide 29 — Finite MC statistics (optional: can be skipped)**
+
+**SAY (one sentence):** A template from a simulation has a finite number of events: HistFactory adds one parameter per bin, gamma, with a Poisson constraint. It is the on/off problem of Lab 2, with the Monte Carlo as control region. The questions are at the end of the notebook, optional.
+
+**\[DO\] slide 30 — Optional material (optional: can be skipped)**
+
+**SAY:** Two optional notebooks, not required. One: a signal whose shape and rate depend on the parameters, a neutrino oscillation. HistFactory cannot write it; RooFit can. Two: HistFactory on real CMS data, the Higgs to four leptons. **They are not required for the submission.**
+
+**\[DO\] slide 31 — You have the model: now explore it**
+
+**SAY:** Today you built a workspace and a ModelConfig. With them you can use all the tools of RooStats. Toys instead of asymptotic formulae: the FrequentistCalculator. Feldman–Cousins intervals. Bayesian intervals: the BayesianCalculator, or Markov chains with MCMC. \[PAUSE\] **The model is the same; the question changes.** But the tools are not interchangeable: a Bayesian credible interval is not a confidence interval, and you must choose the prior. \[PAUSE\] These are the tools of the LHC analyses: now you have them.
+
+*IT: con workspace e ModelConfig si usano tutti i calcolatori; il modello è lo stesso, cambia la domanda; non intercambiabili: intervallo credibile ≠ intervallo di confidenza, prior da scegliere.*
+
+**\[DO\] slide 32 — Beyond this course**
+
+**SAY:** We did not have time for many topics. The look-elsewhere effect, when you search in many places. Unfolding, to correct for the detector. Multivariate analysis and machine learning. Feldman–Cousins and coverage. Combinations of measurements. Goodness of fit. Data-driven backgrounds, sPlot. \[PAUSE\] I will put this list on the course page, with references.
+
+**\[DO\] slide 33 — Further reading**
+
+**SAY:** **One reference for all of this: the statistics review of the Particle Data Group.** Chapter forty, updated at every edition. Short, dense, and written for our community.
+
+---
+
+## 12:45 — Wrap-up and questionnaire (slide 34, 15 min)
+
+**SAY:** Let's finish the course. \[PAUSE\] You can now write a shape model with a signal region, a control region and nuisance parameters. You can build the binned version from histograms and check it. You can make statements with RooStats: an interval, a significance, a limit. And you can read a HistFactory workspace, as the experiments publish them. \[PAUSE\] Submission: the exercise notebook, Parts A, B and C, on Virtuale. Everything marked optional is not required. In total: two notebooks out of three for each of the first three labs, plus the exercise of Lab 4. The solutions of Lab 4 are published after the lab. \[PAUSE\] **Now, please, the questionnaire: ten minutes. Your answers decide what I change next year.** Thank you very much. It was a pleasure.
+
+*IT: competenze; consegna exercise.ipynb (A, B, C) su Virtuale; opzionali non richiesti; regola 2/3 + esercizio Lab 4; soluzioni dopo il lab; questionario 10 min.*
 
 ---
 
 ## Emergency notes
 
-- **Running late?** Skip the optional binned fit and the asymptotic calculator (1.8b) in class. Talk B can be cut to slides 3 and 5 of lab4\_cls.md. Never skip the submission rule at the end.
-- **The simultaneous fit or the dataset gives errors?** The dataset is built with `Index` and `Import` from the two generated datasets, on the same observable `m`. Say: Please read me the first error line. Check that the cell of the control region has been filled: `ncr` must exist.
-- **`createHistogram` gives zero or a wrong number of bins?** Check `m.setBins(NB)` in cell 1.1. The template cell resets the nominal values of the parameters at the start.
-- **The workspace import fails?** Import the pdf first, then the data. Names must be unique.
-- **The calculators give strange numbers?** Check the snapshots, the order of the arguments (asymptotic Z: `(data, mc, mc_b)`; limit: `(data, mc_b, mc)`), and the range of the scan. If the limit is at the edge, widen it.
-- **The HistFactory build fails?** Typical: a histogram not owned by HistFactory (the loop with `SetOwnership`), or a name used twice. If the parameters have other names than `mu`, `kb`, `alpha_eff`, `alpha_shape`, check the names of the modifiers: `OverallSys("eff")`, `HistoSys("shape")`.
-- **The two columns differ more than the checks allow?** Look at which parameter: for `alpha_shape` it is the interpolation. Say: This is the convention of HistFactory. If the checks are too tight on your machine, widen them in the solution notebook too.
-- **A student asks about RDataFrame, Vary or TMVA?** Say: Good question. There is a notebook in the optional folder. We have no time today; come to me after the lab.
+- **Running late?** In the talks, skip the slides marked "optional" (15, 22, 29, 30). In Part A, give the solution of A.2 on the screen (it is Lab 1). In Part C, the optional binned fit and the `StatError` questions are not required. Never skip the comparison (C.4–C.5) and the questionnaire.
+- **Early?** Open the optional binned fit on the screen, or read one question of `StatError` with the class.
+- **The simultaneous fit or the dataset gives errors?** The dataset is built with `Index` and `Import` from the two generated datasets, on the same observable `m`. Check that `pdf.addPdf(..., "SR")` uses the labels of the category. Say: Please read me the first error line.
+- **The fit of A.6 does not converge, and `_SR_m`, `_CR_m` appear among the floating parameters?** The constraints multiply the `RooSimultaneous` from outside (`RooProdPdf(RooSimultaneous, ...)`): recent ROOT versions do not support it. Put them inside the SR channel (A.5).
+- **A check of A.2 fails with "None"?** A TODO is still `None`, or the name of the RooFit object differs from the Python variable.
+- **The calculators give strange numbers?** Check the snapshots, the order of the arguments (asymptotic Z: `(data, mc, mc_b)`; limit: `(data, mc_b, mc)`), and the range of the scan. If the limit is at the edge, widen it. $Z_0=0$ from the asymptotic calculator: `SetOneSided` instead of `SetOneSidedDiscovery`. $Z_0=\infty$ from the profile likelihood: the null hypothesis must be the snapshot `mc_b.GetSnapshot()`, not a new `RooRealVar` without range.
+- **The HistFactory build fails?** Typical: a histogram not owned by HistFactory (the loop with `SetOwnership`), a name used twice, `HF.HistoSys("shape")` (the constructor takes no name: use `SetName`), or a `HistoSys` added before `SetHistoLow/High`.
+- **Four nuisance parameters in HistFactory?** `kb` has a different name (or a typo) in the CR.
+- **The comparison plot (C.4) fails?** The names of the HistFactory objects (`channelCat`, `obs_x_SR`) depend on the version: print `ws_hf.Print()` and use the names shown. The comparison table is enough.
+- **The two columns differ more than the checks allow?** Look at which parameter: for `alpha_eff` it is the interpolation of `OverallSys`. Say: This is the convention of HistFactory. If the checks are too tight on your machine, widen them in both notebooks.
+- **A student asks about RDataFrame, Vary or TMVA?** Say: Good question. There is a notebook in the optional folder. Come to me after the lab.
 - **A student asks about the exam?** Say: When the required notebooks are in, your lab work counts as done and you can take the written exam. Details are in the course page.
-- **A student asks about RooUnfold or more?** Say: Good question. It goes beyond the four labs. Ask me after class.
 
 ---
 
 ## Setup reminders (laptops and Codespaces)
 
-**SAY (at the start):** A practical point for today. The notebook builds a full model and runs several calculators: some cells take some seconds, the limit scans about a minute. Please be patient, and do not close the notebook while a cell is running. If ROOT does not work on your laptop, please use Codespaces in the browser. \[PAUSE\] When you finish, download your notebook, and upload it on Virtuale. Then stop your codespace.
+**SAY (at the start):** A practical point for today. The notebook builds a full model and runs several calculators: some cells take some seconds, the limit scans about a minute each. Please be patient, and do not close the notebook while a cell is running. If ROOT does not work on your laptop, please use Codespaces in the browser. \[PAUSE\] When you finish, download your notebook, and upload it on Virtuale. Then stop your codespace.
 
-*IT: modello completo e più calcolatori: qualche secondo per cella, scan CLs circa un minuto; piano B Codespaces; scaricare il notebook, caricarlo su Virtuale, fermare il codespace.*
+*IT: qualche secondo per cella, scan CLs circa un minuto ciascuno; piano B Codespaces; scaricare il notebook, caricarlo su Virtuale, fermare il codespace.*
 
 **Notes for you:**
 
 - The notebook writes files in `results/` (workspaces of HistFactory): the working folder must be writable.
-- Remind them that A1 goes on Virtuale. Students in Codespaces download the notebook first.
+- Students in Codespaces download the notebook before uploading it on Virtuale.
 - If a student sees a crash in HistFactory or RooStats on their own laptop, ask for the ROOT version, compare it with the Codespace, and suggest to continue there.
 
 | Situation | Say | IT |
@@ -287,5 +363,5 @@
 | Slow | This step takes a minute. Please be patient. | Ci vuole un minuto |
 | Version | Which ROOT version do you have? | Che versione di ROOT? |
 | Fallback | Please continue in Codespaces. | Continuate in Codespaces |
-| Upload | Please upload notebook A1 on Virtuale. | Caricate il notebook A1 su Virtuale |
+| Upload | Please upload the exercise notebook on Virtuale. | Caricate il notebook dell'esercizio su Virtuale |
 | Stop | Please stop your codespace. | Fermate il codespace |

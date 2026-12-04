@@ -14,3 +14,7 @@
   boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={Note}}
 \newtcolorbox{exercisebox}{breakable, colback=green!3, colframe=green!40!black,
   boxrule=0.5pt, arc=1pt}
+
+% Each unit starts on a new page.
+\let\unitsection\section
+\renewcommand{\section}{\clearpage\unitsection}

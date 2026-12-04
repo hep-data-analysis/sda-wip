@@ -3,7 +3,7 @@ Run from this folder:  python make_lab4_figures.py     Output: lab4_*.png in thi
 The model is the one of the Lab 4 exercise (course/lab4/exercise.ipynb), with a fixed seed."""
 import ROOT
 from ROOT import RooFit as RF
-ROOT.gROOT.SetBatch(True); ROOT.gErrorIgnoreLevel = ROOT.kWarning
+ROOT.gROOT.SetBatch(True); ROOT.gErrorIgnoreLevel = ROOT.kWarning; ROOT.gStyle.SetOptStat(0)
 ROOT.RooMsgService.instance().getStream(0).minLevel = RF.WARNING
 ROOT.RooMsgService.instance().setGlobalKillBelow(RF.WARNING)
 ROOT.RooRandom.randomGenerator().SetSeed(4)

@@ -9,6 +9,7 @@ style: |
   section.lead h1 { font-size: 46px; }
   code { font-size: 0.85em; }
   table { font-size: 0.8em; }
+  section.tight { font-size: 22px; }
 ---
 
 <!-- _class: lead -->
@@ -45,8 +46,8 @@ Today: the same ideas in a model of **event distributions** (unbinned), then of 
 
 The solutions are in the `solutions` branch: [`solutions/lab3/`](../solutions/lab3), from today.
 
-- **[A](../solutions/lab3/ex_A_solution.ipynb) — On/off with a Gaussian constraint**: the auxiliary Poisson measurement against its Gaussian approximation, and why they differ for a control region with few counts (A1, A2)
-- **[B](../solutions/lab3/ex_B_solution.ipynb) — `ModelConfig` and hypothesis test**: POI, nuisance parameters, observables, global observables; reading the interval and the test of the background-only hypothesis (B1–B3)
+- **[A](../solutions/lab3/ex_A_solution.ipynb) — On/off with a Gaussian constraint**: the auxiliary Poisson measurement against its Gaussian approximation, and why they differ for a control region with few counts (A2, A3)
+- **[B](../solutions/lab3/ex_B_solution.ipynb) — `ModelConfig` and hypothesis test**: POI, nuisance parameters, observables, global observables; reading the interval and the test of the background-only hypothesis, comparison with the counting formulae (B1–B4)
 - **[C](../solutions/lab3/ex_C_solution.ipynb) — Correlated systematics**: from the covariance matrix to its rank and to the independent nuisance parameters of the model (C1–C3)
 
 Goal: clear the open questions before moving from counting models to shape models.
@@ -89,20 +90,22 @@ $$L(\mu,\vec\theta)=\underbrace{\text{Pois}\big(n\,|\,\nu(\mu,\vec\theta)\big)\p
 
 ---
 
+<!-- _class: tight -->
+
 # The signal region
 
 A **toy example**, Higgs-like: a peak over a falling background. $m\in[100,160]$ GeV.
-Signal: Gaussian at 125 GeV, width 3 GeV. Background: exponential with slope $\lambda$.
+Signal: Gaussian at 125 GeV, width 3 GeV; background: exponential, slope $\lambda$.
 
 $$\nu_s=\mu\,\epsilon\,N_s,\qquad \nu_b=k_b\,N_b,\qquad \nu f(m)=\nu_s f_s(m)+\nu_b f_b(m\,|\,\lambda)$$
 
 - $N_s=100$, $N_b=2000$: **nominal** signal and background yields in the SR (constants)
 - $\mu$: signal strength, the **parameter of interest**: $\mu=0$ background only, $\mu=1$ nominal signal
-- $k_b$: background normalisation, **free** (floating) nuisance parameter, nominal 1; the data fix it
+- $k_b$: background normalisation, **free** nuisance parameter (nominal 1), fixed by the data
 - $\epsilon$: signal efficiency (nominal 1); $\lambda$: background slope (nominal $-0.030$ GeV$^{-1}$)
-- `RooAddPdf` with one yield per component: an extended model, as in Lab 1
+- `RooAddPdf`, one yield per component: extended model (Lab 1)
 
-![bg right:40% fit](img/lab4_sr_model.png)
+![bg right:35% fit](img/lab4_sr_model.png)
 
 ---
 
@@ -123,6 +126,8 @@ RooSimultaneous ── "SR" → RooProdPdf(RooAddPdf(signal + background), const
 
 ---
 
+<!-- _class: tight -->
+
 # Constraints: as in Lab 3
 
 The efficiency and the slope are known from external results: constraint terms, with global observables $a_\epsilon$, $a_\lambda$:
@@ -140,6 +145,24 @@ New: a nuisance parameter that changes a **shape**, not only a rate. As in Lab 3
 
 ---
 
+# ModelConfig: the roles for RooStats
+
+As in Lab 3 (Exercise B): the model does not change, `ModelConfig` tells RooStats what each variable is.
+
+| In the model | In the code | `ModelConfig` |
+|---|---|---|
+| SR × constraints, and CR | `pdf` (`RooSimultaneous`) | `SetPdf` |
+| $\mu$ | `mu` | `SetParametersOfInterest` |
+| $k_b$, $\epsilon$, $\lambda$ | `kb`, `eps`, `slope` | `SetNuisanceParameters` |
+| $m$ and the channel (SR or CR) | `m`, `chan` | `SetObservables` |
+| $a_\epsilon$, $a_\lambda$ | `glob_eps`, `glob_slope` | `SetGlobalObservables` |
+| $N_s$, $N_b$, $\tau$, $\sigma_\epsilon$, $\sigma_\lambda$, mass and width of the peak | constants | none |
+
+- The category is an **observable**: each event carries its channel, as it carries its mass
+- Global observables are **not** in the dataset: constant in the fit, generated again in toys
+
+---
+
 # Hands-on A (35 min)
 
 Notebook: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb), **Part A** (one notebook for the whole lab: Parts A, B, C)
@@ -148,11 +171,29 @@ Notebook: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb), **Part A** (on
 2. Control region: one channel with only the background yield (we write it together, 5 min)
 3. Constraints on $\epsilon$ and $\lambda$, with their global observables
 4. The SR model times the constraints, then `RooSimultaneous`: the full model
-5. Toy data, fit, plot (given), `ModelConfig`
+5. Toy data, fit, plot (given); workspace and `ModelConfig` (the roles above)
 
 Every step ends with `PASS` checks.
 
 ---
+
+# After the fit: what to look at
+
+Cell A.6 prints $\hat\mu$, $\hat k_b$, $\hat\epsilon$, $\hat\lambda$ with their errors, and plots the SR.
+
+| | Look at | Why |
+|---|---|---|
+| $\hat\mu$ | compatible with 1, the value used to generate | one toy: it fluctuates within its error |
+| $\hat k_b$ | small error, about 0.02 | measured by the CR (500 events) |
+| $\hat\epsilon$ | $1.00\pm0.10$: the constraint itself | the data see only the product $\mu\epsilon$ |
+| $\hat\lambda$ | error about 0.001, smaller than $\sigma_\lambda=0.005$ | the 2000 SR events measure the slope better than the external result |
+| plot | the curve follows the peak and the background | |
+
+- For a constrained parameter, the **pull** $(\hat\theta-a)/\sigma$: much larger than 1 means tension between the data and the external result
+
+---
+
+<!-- _class: tight -->
 
 ### Key Takeaways from Hands-on A
 
@@ -173,6 +214,8 @@ Every step ends with `PASS` checks.
 ## From the model to a result
 
 ---
+
+<!-- _class: tight -->
 
 # Three questions, three calculators
 
@@ -207,9 +250,11 @@ $$p_{s+b}=P(q_\mu\ge q_{\rm obs}\,|\,\mu),\qquad \text{CL}_b=P(q_\mu\ge q_{\rm o
 
 ---
 
-# Hands-on B (15 min): run and read
+<!-- _class: tight -->
 
-Notebook, **Part B**: one cell, already written. Run it (about a minute) and answer:
+# Hands-on B (15 min)
+
+Notebook, **Part B**: one cell, already written. Run it (about a minute), read the results and answer:
 
 1. Does the 68 % interval on $\mu$ contain the value used to generate the data?
 2. $Z_0$ from the profile likelihood and from the asymptotic calculator: are they close? Why?
@@ -273,45 +318,51 @@ Today the histograms (**templates**) are extracted from the analytic model: an i
 
 ---
 
+<!-- _class: tight -->
+
 # From physical to standardised nuisance parameters
 
-In Part A: $\epsilon$ with $\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon)$. Change the coordinate:
+In Part A: $\epsilon$ with $\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon)$. Change the coordinate around the nominal values $\epsilon_0=1$, $\lambda_0=-0.030$ (the values of $a_\epsilon$, $a_\lambda$):
 
 $$\epsilon=\epsilon_0\,(1+\delta_\epsilon\,\alpha_{\rm eff}),\quad \delta_\epsilon=\frac{\sigma_\epsilon}{\epsilon_0}\qquad\qquad \lambda=\lambda_0+\sigma_\lambda\,\alpha_{\rm shape}$$
 
-multiplicative for a rate, additive for the slope. Then each constraint becomes $\text{Gauss}(0\,|\,\alpha,1)$.
+$$\alpha_{\rm eff}=\frac{\epsilon/\epsilon_0-1}{\delta_\epsilon}=\frac{\epsilon-\epsilon_0}{\sigma_\epsilon}\qquad\qquad \alpha_{\rm shape}=\frac{\lambda-\lambda_0}{\sigma_\lambda}$$
 
-- Same physics, same likelihood: only the parameter changes
-- Every nuisance parameter has nominal value 0 and width 1: $\alpha=\pm1$ is a one-sigma variation
-- This is the convention of HistFactory: **up/down templates are made at $\alpha=\pm1$**
-- You saw standard-normal $\theta_k$ in Lab 3 (Exercise C)
+Multiplicative for a rate, additive for the slope. Each constraint becomes $\text{Gauss}(0\,|\,\alpha,1)$.
+
+- A **change of parameterisation**, not a new uncertainty model: same physics, same likelihood
+- Every nuisance parameter has nominal value 0 and width 1: $\alpha=\pm1$ is a one-sigma variation, where HistFactory makes the **up/down templates**
+- The inverse converts $\hat\epsilon$, $\hat\lambda$ of Part A into $\hat\alpha$ (C.4); errors are divided by $\sigma$. $\hat\alpha$ is the pull of Part A
+- Not a diagonalisation (Lab 3, Exercise C): HistFactory expects **independent** nuisance parameters; correlated sources are made independent **before**, by the analyst
+
+---
+
+# From a continuous variation to templates
+
+In Part A the slope varies **continuously**: $f_b(m\,|\,\lambda)\propto e^{\lambda m}$, for any $\lambda$.
+HistFactory has only histograms: three templates of the background, at
+
+$$\lambda=\lambda_0+\sigma_\lambda\,\alpha_{\rm shape},\qquad \alpha_{\rm shape}=0\ \text{(nominal)},\ +1\ \text{(up)},\ -1\ \text{(down)}$$
+
+Between them it **interpolates** bin by bin; beyond $\pm1$ it extrapolates.
+
+- RooFit: the exact dependence on $\lambda$. HistFactory: an approximation, good near $\alpha=0$, worse for $|\alpha|>1$
+- Templates from the model: `generateBinned(..., ExpectedData(True))` at $\alpha=0,\pm1$ (C.1). From a simulation: reweight the same events in one loop, `RDataFrame.Vary` ([ROOT Team course](../../third_party/root-cpp-course-roofit/README.md))
+- This is one reason why the comparison in C.4 is not exact
 
 ---
 
-<!-- _header: "Statistical Data Analysis — Lab 4 · optional: can be skipped" -->
-
-# Standardisation is not diagonalisation
-
-| Operation | What it does | Where |
-|---|---|---|
-| standardisation | one nuisance parameter → mean 0, width 1 | today, one parameter at a time |
-| diagonalisation | correlated nuisance parameters → independent combinations, $\Sigma=AA^T$ | Lab 3, Exercise C |
-
-HistFactory expects independent, standardised nuisance parameters. If two sources are correlated, the diagonalisation is done **before**, by the analyst: HistFactory does not do it for you.
-
----
+<!-- _class: tight -->
 
 # Rate or shape: two modifiers
 
-![h:260](img/lab4_modifiers.png)
+![h:200](img/lab4_modifiers.png)
 
 | | `OverallSys` | `HistoSys` |
 |---|---|---|
 | changes | the normalisation | the content of each bin (shape, and possibly rate) |
 | input | two numbers: $1\pm0.10$ | two histograms: down and up |
 | today | efficiency $\epsilon$ on the signal | slope $\lambda$ of the background, same total |
-
-Templates from the model: `generateBinned(..., ExpectedData(True))` at $\alpha=0,\pm1$. From a simulation: reweight the same events in one loop, `RDataFrame.Vary` ([ROOT Team course](../../third_party/root-cpp-course-roofit/README.md)).
 
 ---
 
@@ -346,19 +397,6 @@ $$L=\prod_{c,b}\text{Pois}(n_{cb}\,|\,\nu_{cb})\prod_p c_p(a_p\,|\,\alpha_p),\qq
 
 ---
 
-# Same likelihood? What can differ
-
-| Source | Effect |
-|---|---|
-| events vs counts | the unbinned fit uses the position of each event: slightly smaller errors |
-| interpolation | `OverallSys`, `HistoSys` interpolate between templates; the exact dependence on $\epsilon$, $\lambda$ is not the same |
-| coordinates | Part A fits $\epsilon$, $\lambda$; HistFactory fits $\alpha$: convert before comparing |
-| constants in the NLL | compare parameters, errors, $\Delta\text{NLL}$: not the absolute NLL |
-
-Optional: fit the analytic model to the **binned** data, integrating the pdf in each bin (`IntegrateBins`).
-
----
-
 # Hands-on C (30 + 25 min)
 
 Notebook, **Part C**
@@ -374,6 +412,20 @@ Notebook, **Part C**
 6. The calculators of Part B on the HistFactory model: same results?
 
 ---
+
+# Same likelihood? What can differ
+
+| Source | Effect |
+|---|---|
+| events vs counts | the unbinned fit uses the position of each event: slightly smaller errors |
+| interpolation | `OverallSys`, `HistoSys` interpolate between templates; the exact dependence on $\epsilon$, $\lambda$ is not the same |
+| coordinates | Part A fits $\epsilon$, $\lambda$; HistFactory fits $\alpha$: convert before comparing |
+| constants in the NLL | compare parameters, errors, $\Delta\text{NLL}$: not the absolute NLL |
+
+Optional: fit the analytic model to the **binned** data, integrating the pdf in each bin (`IntegrateBins`).
+
+---
+
 
 ### Key Takeaways from Hands-on C
 
@@ -437,6 +489,8 @@ Different tools answer different questions: a credible interval is not a confide
 
 ---
 
+<!-- _class: tight -->
+
 # Beyond this course
 
 Topics we did not cover, common in HEP:
@@ -450,17 +504,7 @@ Topics we did not cover, common in HEP:
 - **Data-driven backgrounds**: sidebands, ABCD; sPlot and sWeights
 - **Weighted events** and finite MC statistics in the likelihood
 
----
-
-# Further reading
-
-**Particle Data Group, Review of Particle Physics**, chapter 40 *Statistics* (2026 edition).
-F. Takahashi et al. (PDG), Int. J. Mod. Phys. A 41 (2026) 2630011.
-[pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf](https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf)
-
-Parameter estimation, nuisance parameters, hypothesis tests, look-elsewhere effect, goodness of fit, intervals and limits, unfolding: the reference of our community, updated at every edition.
-
-See also chapter 39 *Probability* and the review on *Machine Learning*.
+**Further reading**: Particle Data Group, *Review of Particle Physics*, chapter 40 *Statistics* (2026 edition), F. Takahashi et al., Int. J. Mod. Phys. A 41 (2026) 2630011, [pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf](https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf). The reference of our community, updated at every edition; see also chapter 39 *Probability*.
 
 ---
 

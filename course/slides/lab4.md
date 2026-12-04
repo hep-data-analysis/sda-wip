@@ -9,6 +9,7 @@ style: |
   section.lead h1 { font-size: 46px; }
   code { font-size: 0.85em; }
   table { font-size: 0.8em; }
+  section.tight { font-size: 22px; }
 ---
 
 <!-- _class: lead -->
@@ -89,20 +90,22 @@ $$L(\mu,\vec\theta)=\underbrace{\text{Pois}\big(n\,|\,\nu(\mu,\vec\theta)\big)\p
 
 ---
 
+<!-- _class: tight -->
+
 # The signal region
 
 A **toy example**, Higgs-like: a peak over a falling background. $m\in[100,160]$ GeV.
-Signal: Gaussian at 125 GeV, width 3 GeV. Background: exponential with slope $\lambda$.
+Signal: Gaussian at 125 GeV, width 3 GeV; background: exponential, slope $\lambda$.
 
 $$\nu_s=\mu\,\epsilon\,N_s,\qquad \nu_b=k_b\,N_b,\qquad \nu f(m)=\nu_s f_s(m)+\nu_b f_b(m\,|\,\lambda)$$
 
 - $N_s=100$, $N_b=2000$: **nominal** signal and background yields in the SR (constants)
 - $\mu$: signal strength, the **parameter of interest**: $\mu=0$ background only, $\mu=1$ nominal signal
-- $k_b$: background normalisation, **free** (floating) nuisance parameter, nominal 1; the data fix it
+- $k_b$: background normalisation, **free** nuisance parameter (nominal 1), fixed by the data
 - $\epsilon$: signal efficiency (nominal 1); $\lambda$: background slope (nominal $-0.030$ GeV$^{-1}$)
-- `RooAddPdf` with one yield per component: an extended model, as in Lab 1
+- `RooAddPdf`, one yield per component: extended model (Lab 1)
 
-![bg right:40% fit](img/lab4_sr_model.png)
+![bg right:35% fit](img/lab4_sr_model.png)
 
 ---
 
@@ -122,6 +125,8 @@ RooSimultaneous ── "SR" → RooProdPdf(RooAddPdf(signal + background), const
 ```
 
 ---
+
+<!-- _class: tight -->
 
 # Constraints: as in Lab 3
 
@@ -154,6 +159,8 @@ Every step ends with `PASS` checks.
 
 ---
 
+<!-- _class: tight -->
+
 ### Key Takeaways from Hands-on A
 
 **Statistics**
@@ -173,6 +180,8 @@ Every step ends with `PASS` checks.
 ## From the model to a result
 
 ---
+
+<!-- _class: tight -->
 
 # Three questions, three calculators
 
@@ -207,9 +216,11 @@ $$p_{s+b}=P(q_\mu\ge q_{\rm obs}\,|\,\mu),\qquad \text{CL}_b=P(q_\mu\ge q_{\rm o
 
 ---
 
-# Hands-on B (15 min): run and read
+<!-- _class: tight -->
 
-Notebook, **Part B**: one cell, already written. Run it (about a minute) and answer:
+# Hands-on B (15 min)
+
+Notebook, **Part B**: one cell, already written. Run it (about a minute), read the results and answer:
 
 1. Does the 68 % interval on $\mu$ contain the value used to generate the data?
 2. $Z_0$ from the profile likelihood and from the asymptotic calculator: are they close? Why?
@@ -301,9 +312,11 @@ HistFactory expects independent, standardised nuisance parameters. If two source
 
 ---
 
+<!-- _class: tight -->
+
 # Rate or shape: two modifiers
 
-![h:260](img/lab4_modifiers.png)
+![h:200](img/lab4_modifiers.png)
 
 | | `OverallSys` | `HistoSys` |
 |---|---|---|

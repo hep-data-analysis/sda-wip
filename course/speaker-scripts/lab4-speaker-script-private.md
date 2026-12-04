@@ -11,7 +11,7 @@
 - Message to repeat (slides 14, 19, 28, 31): **RooFit, RooStats and HistFactory are the engines under the statistical frameworks of the LHC experiments**; for this reason they are developed and tested continuously.
 - Submission: **`exercise.ipynb`, Parts A, B and C**, on Virtuale. Everything marked *optional* is not required: the optional notebooks (`optional_oscillations`, `optional_cms_h4l`), the binned fit, the questions on `StatError`.
 - 12:50–13:00: **feedback questionnaire**. The teaching activities end at 12:50.
-- Before the lab: run `exercise_solution.ipynb` from the top in the Codespace, and `slides/img/make_lab4_figures.py` from its folder; then uncomment the three `<!-- FIGURE: ... -->` lines in `lab4.md`. Delicate points: `RooSimultaneous` with `Index`/`Import`; `RooSimultaneous` **on top**, the constraints inside the SR channel; the order of the arguments of the calculators, and `SetOneSidedDiscovery` (discovery) against `SetOneSided` (limit); the HistFactory names `channelCat`, `obs_x_SR` (comparison plot, C.4). The solution was run with ROOT 6.40.04 (seeds 12345, 777, 2024): all 36 checks PASS; the numbers below come from these runs.
+- Before the lab: run `exercise_solution.ipynb` from the top in the Codespace, and, if the model changes, `slides/img/make_lab4_figures.py` from its folder to regenerate the three figures of `lab4.md`. Delicate points: `RooSimultaneous` with `Index`/`Import`; `RooSimultaneous` **on top**, the constraints inside the SR channel; the order of the arguments of the calculators, and `SetOneSidedDiscovery` (discovery) against `SetOneSided` (limit); the HistFactory names `channelCat`, `obs_x_SR` (comparison plot, C.4). The solution was run with ROOT 6.40.04 (seeds 12345, 777, 2024): all 36 checks PASS; the numbers below come from these runs.
 - Notation: nominal yields $N_s=100$, $N_b=2000$, CR/SR ratio $\tau=0.25$ (code: `N_S`, `N_B`, `TAU`). The slope is $\lambda$ (code: `slope`); the global observables are $a_\epsilon$, $a_\lambda$ (code: `glob_eps`, `glob_slope`). In HistFactory: `alpha_eff`, `alpha_shape`.
 - Words to add to the pronunciation file: snapshot = SNAP-shot, asymptotic = ass-im-TOT-ik, standardised = STAN-dar-dized, Barlow = BAR-low, Beeston = BEE-stun.
 
@@ -83,7 +83,7 @@
 
 *IT: esempio giocattolo; ν_s = μ ε N_s, ν_b = k_b N_b, con N_s = 100, N_b = 2000 costanti; μ = 0 solo fondo, μ = 1 segnale nominale; k_b libero (nominale 1); pendenza λ; RooAddPdf con due yield come nel Lab 1.*
 
-*(If the figure is in: point at the background, red dashed, and at the peak.)*
+*(Point at the figure: the background, red dashed, and the peak.)*
 
 **\[DO\] slide 9 — The control region is a second channel**
 

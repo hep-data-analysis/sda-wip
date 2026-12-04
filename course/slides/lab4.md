@@ -102,7 +102,7 @@ $$\nu_s=\mu\,\epsilon\,N_s,\qquad \nu_b=k_b\,N_b,\qquad \nu f(m)=\nu_s f_s(m)+\n
 - $\epsilon$: signal efficiency (nominal 1); $\lambda$: background slope (nominal $-0.030$ GeV$^{-1}$)
 - `RooAddPdf` with one yield per component: an extended model, as in Lab 1
 
-<!-- FIGURE: ![w:620](img/lab4_sr_model.png) -->
+![bg right:40% fit](img/lab4_sr_model.png)
 
 ---
 
@@ -216,7 +216,7 @@ Notebook, **Part B**: one cell, already written. Run it (about a minute) and ans
 3. The observed limit is above the expected one. Why? What would you expect with background-only data?
 4. Which line would you change to ask for a 90 % limit?
 
-<!-- FIGURE: ![w:560](img/lab4_cls_scan.png) -->
+![bg right:40% fit](img/lab4_cls_scan.png)
 
 ---
 
@@ -303,7 +303,7 @@ HistFactory expects independent, standardised nuisance parameters. If two source
 
 # Rate or shape: two modifiers
 
-<!-- FIGURE: ![w:1050](img/lab4_modifiers.png) -->
+![h:260](img/lab4_modifiers.png)
 
 | | `OverallSys` | `HistoSys` |
 |---|---|---|

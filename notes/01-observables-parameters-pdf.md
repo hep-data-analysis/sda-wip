@@ -1,95 +1,125 @@
 # Observables, parameters and pdfs
 
-## Running example
+## The running example
 
-- Search for a narrow resonance, Higgs-like.
-- One observable per event: the invariant mass $x$, in $100 < x < 160$ GeV.
-- Signal: narrow peak at 125 GeV. Background: smooth, falling.
-- This unit: the **shapes** only. Number of events, control region, systematics: later units.
+The notes follow one statistical model from the first unit to the last. The model is a toy example of a search for a narrow resonance, similar to a Higgs boson search: for each selected event we measure an invariant mass, the observable $x$, in the window $100 < x < 160$ GeV. Signal events give a narrow peak at 125 GeV; background events give a smooth, falling distribution.
+
+In this unit the model has two ingredients, the **shape** of the signal and the shape of the background, and one way to combine them. The number of events, the control region, the systematic uncertainties and HistFactory come in later units.
 
 <!-- FIGURE: img/unit01_model.png -->
 
-## Three kinds of quantities
+## Observables, parameters and constants
 
-| Kind | Role | Has | Symbol | Here |
-|---|---|---|---|---|
-| observable | measured | a range | Roman | $x$ |
-| parameter | estimated by the fit | start value, limits | Greek | $\lambda$, $\phi$ |
-| constant | known, fixed | one value | Roman | $x_0 = 125$ GeV, $w = 3$ GeV |
+A statistical model contains three kinds of quantities.
 
-- The **range** of an observable defines the model.
-- The **limits** of a parameter only guide the minimiser.
-- The kind is a choice of the model: $x_0$ is a constant here, a parameter in a mass measurement.
-- Notation: $f(x\,|\,\theta)$, observables before the bar, parameters after. Constants are not written.
+- **Observables** are measured, event by event or as counts. Here: the invariant mass $x$. Each observable has a **range**: the model is defined only inside it.
+- **Parameters** are what we want to learn from the data, or what we need to describe the data without being interested in it. They are estimated by the fit. Each parameter has a start value and, if needed, **limits** that guide the minimiser.
+- **Constants** have a fixed, known value in the current problem.
 
-## Pdf
+| Kind | Symbol | Examples in this unit |
+|---|---|---|
+| observable | Roman letter | $x$ |
+| parameter | Greek letter | $\lambda$ (background slope), $\phi$ (signal fraction) |
+| constant | Roman letter | $x_0 = 125$ GeV, $w = 3$ GeV, the range $[x_{\rm lo}, x_{\rm hi}] = [100, 160]$ GeV |
 
-Positive, and normalised **on the range of the observable** for every value of the parameters:
+The same quantity can change kind from one problem to another. In this unit the position $x_0$ and the width $w$ of the peak are constants; in a measurement of the mass, $x_0$ would be a parameter. The choice is part of the model, not of the physics.
 
-$$\int_{x_{\rm lo}}^{x_{\rm hi}} f(x\,|\,\theta)\, {\rm d}x = 1 .$$
+In a pdf, a vertical bar separates the observables from the parameters: $f(x\,|\,\lambda)$ is a function of $x$, for a given value of $\lambda$. Constants are not written.
 
-- Same formula, different range: different pdf.
-- If the normalisation depends on $\theta$, it changes at every step of the fit.
+## Probability density functions
 
-**Signal**, Gaussian:
+A probability density function (pdf) $f(x\,|\,\theta)$ gives the probability to find an event in $[x, x + {\rm d}x]$. It is positive and normalised **on the range of the observable**:
 
-$$f_s(x) = \frac{1}{\mathcal{N}_s}\, \exp\!\left[-\frac{(x - x_0)^2}{2 w^2}\right], \qquad \mathcal{N}_s \simeq \sqrt{2\pi}\, w .$$
+$$\int_{x_{\rm lo}}^{x_{\rm hi}} f(x\,|\,\theta)\, {\rm d}x = 1 \quad \text{for every value of } \theta.$$
 
-Edges more than $8w$ from the peak: truncation negligible. No parameters.
+The normalisation depends on the range. The same functional form, on two different ranges, gives two different pdfs.
 
-**Background**, exponential, $\lambda < 0$:
+### Signal: a Gaussian peak
 
-$$f_b(x\,|\,\lambda) = \frac{\lambda\, e^{\lambda x}}{e^{\lambda x_{\rm hi}} - e^{\lambda x_{\rm lo}}} .$$
+$$f_s(x) = \frac{1}{\mathcal{N}_s}\, \exp\!\left[-\frac{(x - x_0)^2}{2 w^2}\right], \qquad \mathcal{N}_s = \int_{x_{\rm lo}}^{x_{\rm hi}} \exp\!\left[-\frac{(x - x_0)^2}{2 w^2}\right] {\rm d}x .$$
 
-Nominal slope $\lambda = -0.030$ GeV$^{-1}$. The denominator depends on $\lambda$.
+With $x_0 = 125$ GeV and $w = 3$ GeV both edges of the range are more than eight widths away from the peak: $\mathcal{N}_s$ is $\sqrt{2\pi}\, w$ to an excellent approximation. In this unit $f_s$ has no parameters.
 
-**Signal and background**, fraction $0 \le \phi \le 1$:
+### Background: a falling exponential
 
-$$f(x\,|\,\phi, \lambda) = \phi\, f_s(x) + (1 - \phi)\, f_b(x\,|\,\lambda) .$$
+$$f_b(x\,|\,\lambda) = \frac{\lambda\, e^{\lambda x}}{e^{\lambda x_{\rm hi}} - e^{\lambda x_{\rm lo}}}, \qquad \lambda < 0 .$$
 
-- Normalised for every $\phi$, because each term is.
-- Two parameters: $\phi$, $\lambda$.
-- Shape only. The number of events enters in unit 3.
+The slope $\lambda$, in GeV$^{-1}$, is a parameter; its nominal value is $\lambda = -0.030$ GeV$^{-1}$. The denominator is the integral of $e^{\lambda x}$ on the range, times $\lambda$: it changes with $\lambda$, so the normalisation must be recomputed at every value of the parameter.
+
+### Signal and background together
+
+The two shapes are combined with a **fraction** $\phi$, the probability that an event is signal:
+
+$$f(x\,|\,\phi, \lambda) = \phi\, f_s(x) + (1 - \phi)\, f_b(x\,|\,\lambda), \qquad 0 \le \phi \le 1 .$$
+
+The sum is normalised for every $\phi$, because each term is. The model has two parameters: $\phi$ and $\lambda$.
+
+This model describes the **shape** of the data, not the number of events. Unit 3 replaces the fraction with the expected numbers of signal and background events.
 
 ::: {.roofit}
+Every quantity is a `RooRealVar`. The arguments give a range, a start value with limits, or one value; whether a variable is an observable or a parameter is decided by the context (see the tips below).
+
 ```python
 import ROOT
 
-x = ROOT.RooRealVar("x", "mass [GeV]", 100, 160)                # range
-slope = ROOT.RooRealVar("slope", "lambda", -0.030, -0.1, 0.0)   # start, limits
-phi = ROOT.RooRealVar("phi", "phi", 0.05, 0.0, 1.0)
-mean = ROOT.RooRealVar("mean", "x_0", 125.0)                    # one value
+# observable: a range
+x = ROOT.RooRealVar("x", "mass [GeV]", 100, 160)
+# parameters: start value, limits
+slope = ROOT.RooRealVar("slope", "lambda [1/GeV]", -0.030, -0.1, 0.0)
+phi = ROOT.RooRealVar("phi", "signal fraction", 0.05, 0.0, 1.0)
+# constants: one value
+mean = ROOT.RooRealVar("mean", "x_0", 125.0)
 width = ROOT.RooRealVar("width", "w", 3.0)
 
 sig = ROOT.RooGaussian("sig", "f_s", x, mean, width)
-bkg = ROOT.RooExponential("bkg", "f_b", x, slope)               # exp(slope*x)
-model = ROOT.RooAddPdf("model", "f", [sig, bkg], [phi])         # 1 fraction
+bkg = ROOT.RooExponential("bkg", "f_b", x, slope)   # exp(slope * x)
+# 2 pdfs, 1 fraction
+model = ROOT.RooAddPdf("model", "f", [sig, bkg], [phi])
 ```
+
+`RooExponential` and `RooGaussian` are written without normalisation: RooFit computes the integral on the range of `x`, analytically when it can.
 
 | Formula | RooFit |
 |---|---|
-| $x$, $\lambda$, $\phi$, $x_0$, $w$ | `RooRealVar` |
+| $x \in [100, 160]$ | `RooRealVar("x", ..., 100, 160)` |
+| $\lambda$, $\phi$ | `RooRealVar` with start value and limits |
+| $x_0$, $w$ | `RooRealVar` with one value |
 | $f_s(x)$ | `RooGaussian(x, mean, width)` |
 | $f_b(x\,\vert\,\lambda)$ | `RooExponential(x, slope)` |
 | $\phi f_s + (1-\phi) f_b$ | `RooAddPdf([sig, bkg], [phi])` |
+:::
 
-Function and pdf:
+## What the normalisation means in practice
 
+A pdf in RooFit has two values: the function as written, and the normalised pdf.
+
+::: {.roofit}
 ```python
 x.setVal(125.0)
-bkg.getVal()                    # exp(slope*x): not normalised
-bkg.getVal(ROOT.RooArgSet(x))   # f_b(x | lambda): normalised on the range of x
+bkg.getVal()                    # exp(slope * x): not normalised
+bkg.getVal(ROOT.RooArgSet(x))   # f_b(x | lambda), normalised on the range
 ```
 
-Plot:
+Plot the model and its background component:
 
 ```python
 frame = x.frame(Title="signal + background, shape only")
 model.plotOn(frame)
 model.plotOn(frame, Components="bkg",
              LineStyle=ROOT.kDashed, LineColor=ROOT.kRed)
+c = ROOT.TCanvas("c", "c", 800, 500)
 frame.Draw()
+c.Draw()
 ```
+:::
+
+Two consequences of the normalisation are worth remembering.
+
+- Changing the **range** of the observable changes the pdf, even with the same parameters. A narrower window around the peak gives a larger signal density, because the same probability is spread over a smaller interval.
+- The **limits** of a parameter do not change the pdf. They only restrict the values that the minimiser will try.
+
+::: {.note}
+Range and limits are both set in a `RooRealVar`, but they have different roles: the range of an observable defines the model; the limits of a parameter guide the fit. A limit that excludes the true value gives a wrong fit, without any error message.
 :::
 
 ::: {.tips}
@@ -104,24 +134,24 @@ frame.Draw()
 ## Exercises
 
 ::: {.exercise}
-1. $f_b(125\,|\,\lambda = -0.030)$ by hand. Compare with `bkg.getVal(ROOT.RooArgSet(x))` and `bkg.getVal()`. Which one is the pdf?
-2. Range $[110, 140]$ GeV. Repeat 1. Explain.
-3. $N_s = 100$, $N_b = 2000$: which $\phi$?
-4. $f_b$ for $\lambda = -0.020, -0.030, -0.040$ GeV$^{-1}$ on one frame. Why must the curves cross?
-5. $x_0$ as a parameter: what changes in the code? How many parameters?
+1. Compute $f_b(125\,|\,\lambda = -0.030)$ with the formula above and compare it with `bkg.getVal(ROOT.RooArgSet(x))`. Compare also with `bkg.getVal()`: which one is the pdf?
+2. Change the range of $x$ to $[110, 140]$ GeV and repeat question 1. Explain the difference.
+3. The nominal numbers of events are $N_s = 100$ and $N_b = 2000$. Which value of $\phi$ do they correspond to?
+4. Plot the background for $\lambda = -0.020$, $-0.030$, $-0.040$ GeV$^{-1}$ on the same frame. Where do the curves cross, and why must they cross?
+5. In this unit $x_0$ is a constant. What would change in the code, and in the number of parameters, if it were a parameter?
 :::
 
 ## In short
 
-- Observable: range. Parameter: start value, limits. Constant: one value.
-- A pdf is normalised on the range of the observable. RooFit does it.
-- A sum of pdfs with a fraction describes the shape of the data.
+- Observables have a range; parameters have start values and limits; constants have one value.
+- A pdf is normalised on the range of the observable, for every value of the parameters.
+- A sum of normalised pdfs with a fraction is a normalised pdf: it describes the shape of the data.
 
 ## References
 
-- G. Cowan, *Statistical Data Analysis*, Oxford University Press (1998), chapters 1–2.
+- G. Cowan, *Statistical Data Analysis*, Oxford University Press (1998), chapters 1 and 2.
 - PDG, *Review of Particle Physics*, chapter 40, *Statistics* (2026 edition).
 - W. Verkerke, D. Kirkby, *The RooFit toolkit for data modeling*, arXiv:physics/0306116.
-- [`docs/cheatsheet.md`](../docs/cheatsheet.md): variables, pdfs, sum of components. [`docs/roofit_pdfs.md`](../docs/roofit_pdfs.md): available pdfs.
+- Course material: [`docs/cheatsheet.md`](../docs/cheatsheet.md) (variables, pdfs, sum of components), [`docs/roofit_pdfs.md`](../docs/roofit_pdfs.md) (available pdfs).
 
-<!-- SLIDES: table observable / parameter / constant; f(x|phi,lambda) = phi f_s + (1-phi) f_b; figure img/unit01_model.png; getVal() vs getVal(normset); tips -->
+<!-- SLIDES: table observable / parameter / constant; f(x|phi,lambda) = phi f_s + (1-phi) f_b; figure img/unit01_model.png; getVal() vs getVal(normset) -->

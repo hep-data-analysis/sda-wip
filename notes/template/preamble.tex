@@ -1,33 +1,21 @@
 % LaTeX preamble of the lecture notes, included by Pandoc (--include-in-header).
-% Minimal style: no colours, thin rules, sans-serif headings.
-
-% Headings
-\usepackage{titlesec}
-\titleformat{\section}{\sffamily\Large\bfseries}{\thesection}{1em}{}
-\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{1em}{}
-\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{\thesubsubsection}{1em}{}
-
-% Lists: less vertical space
-\usepackage{enumitem}
-\setlist{itemsep=1pt, topsep=4pt}
 
 % Long code lines wrap instead of leaving the page.
 \usepackage{fvextra}
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
 
 % Boxes produced by the filter boxes.lua from fenced divs ::: {.roofit} etc.
-% A thin rule on the left, a small title, no background.
 \usepackage[most]{tcolorbox}
-\tcbset{minimal/.style={enhanced, breakable, frame hidden, interior hidden,
-  boxrule=0pt, sharp corners, left=8pt, right=0pt, top=1pt, bottom=1pt,
-  borderline west={0.6pt}{0pt}{black!60},
-  fonttitle=\small\sffamily\bfseries, coltitle=black!70,
-  detach title, before upper={\tcbtitle\par\smallskip}}}
-\newtcolorbox{roofitbox}{minimal, title={RooFit}}
-\newtcolorbox{histfactorybox}{minimal, title={HistFactory}}
-\newtcolorbox{notebox}{minimal, title={Note}}
-\newtcolorbox{tipsbox}{minimal, title={Tips}}
-\newtcolorbox{exercisebox}{minimal, borderline west={0.6pt}{0pt}{black!25}, before upper={}}
+\newtcolorbox{roofitbox}{breakable, colback=blue!3, colframe=blue!50!black,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={In RooFit}}
+\newtcolorbox{histfactorybox}{breakable, colback=orange!4, colframe=orange!60!black,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={In HistFactory}}
+\newtcolorbox{notebox}{breakable, colback=gray!5, colframe=gray!60,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={Note}}
+\newtcolorbox{tipsbox}{breakable, colback=yellow!6, colframe=yellow!45!black,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={Tips}}
+\newtcolorbox{exercisebox}{breakable, colback=green!3, colframe=green!40!black,
+  boxrule=0.5pt, arc=1pt}
 
 % Each unit starts on a new page.
 \let\unitsection\section

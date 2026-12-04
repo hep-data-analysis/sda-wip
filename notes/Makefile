@@ -9,7 +9,6 @@ PANDOC_OPTS := --from markdown --pdf-engine=xelatex \
                --metadata-file=metadata.yaml \
                --include-in-header=template/preamble.tex \
                --lua-filter=template/boxes.lua \
-               --highlight-style=monochrome \
                --resource-path=.:img
 
 .PHONY: pdf clean

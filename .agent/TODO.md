@@ -4,9 +4,10 @@
 - **Dispense:** 1 capitolo per lab basato su `course/topics.md` (struttura: *problema $\rightarrow$ concetto $\rightarrow$ strumento RooFit/ROOT*).
 
 ## Da controllare (Docente)
-- **Lab 4 (ramo `lab4-revision`, soluzione eseguita: 36/36 PASS con ROOT 6.40.04):**
+- **Lab 4 (su `main`, soluzione eseguita: 36/36 PASS con ROOT 6.40.04):**
   - Eseguire `exercise.ipynb` con i TODO riempiti (mai fatto); rivedere le tolleranze dei check con i numeri del contesto.
   - Interpolazione di default di `OverallSys`/`HistoSys` in ROOT 6.40 (lo script docente dice "esponenziale" per `OverallSys`): verificare; le slide non lo dicono di proposito.
+  - Margini Marp delle slide 23–26 dopo il riordino del Talk C (soprattutto la 26, `tight` con figura).
   - `optional_oscillations` (convergenza, valori di partenza) e `optional_cms_h4l` (numeri di riferimento): mai eseguiti.
 - **Lab 3 (materiale già consegnato):** testo di `ex_A.ipynb` lasciato com'è per scelta del docente: "(DONE)", "TO DO:", refusi ("We generate a the", "probleam", "not not", `\$`), `$n_{\\rm off}$` nella domanda 1, notazione $\nu_B, n_B$ diversa dal codice, sezioni "A)"/"B)" senza A1. Da sistemare per la prossima edizione.
 - **RooFit e Codice:**
@@ -63,4 +64,5 @@
 - Lab 3: B1 corretta (`w.Import(pdf)`, `w.Import(data)`), B5 riscritta; soluzioni: MATRICOLA in A, risposte alle domande di A, note di C in inglese con i numeri eseguiti.
 - `environment.yml`: `root=6.40`. `CLAUDE.md`: regola di notazione (costanti in lettere romane). Contesto: due modi di introdurre le sistematiche (misura ausiliaria / vincolo esterno).
 - Merge di `lab4-revision` su `main` (`0a0a6f1`); margini Marp delle slide 11, 13, 23, 24, 34 controllati dal docente.
+- Talk C riordinato dal generale al particolare (`31bd6db`): likelihood binnata, modifier, standardizzazione, template up/down; "continuous → templates" e "Rate or shape" unite (34 slide); titoli "From X to Y" sostituiti (slide 7, sottotitoli Talk B e C, schedula); script docente riordinato e rinumerato.
 - `course/_DRAFT_/` eliminata (`17ca157`): confronto concluso; non ripresi lo schema SR/CR di HistFactory e "What you should be able to explain".

@@ -79,19 +79,19 @@
 
 **\[DO\] slide 8 — The signal region**
 
-**SAY:** The signal region. **This is a toy example**, Higgs-like: a Gaussian peak at 125 GeV, on a falling exponential background. \[PAUSE\] The yields are formulas. The signal: mu, times the efficiency epsilon, times N s. The background: k b times N b. N s and N b are constants: the nominal yields, one hundred and two thousand. The shape of the background depends on its slope, lambda. \[PAUSE\] Mu is the signal strength, the parameter of interest: mu equal to zero is background only, mu equal to one is the nominal signal. K b is the background normalisation: a free nuisance parameter, nominal one; the data fix it. Epsilon and lambda are nuisance parameters, known from external results. **In RooFit: a RooAddPdf with one yield for each component. This is Lab 1.**
+**SAY:** The signal region. **This is a toy example**, Higgs-like: a Gaussian peak at 125 GeV, on a falling exponential background. \[PAUSE\] The yields are formulas. The signal: mu, times the efficiency epsilon, times N s. The background: kappa b times N b. N s and N b are constants: the nominal yields, one hundred and two thousand. The shape of the background depends on its slope, lambda. \[PAUSE\] Mu is the signal strength, the parameter of interest: mu equal to zero is background only, mu equal to one is the nominal signal. K b is the background normalisation: a free nuisance parameter, nominal one; the data fix it. Epsilon and lambda are nuisance parameters, known from external results. **In RooFit: a RooAddPdf with one yield for each component. This is Lab 1.**
 
-*IT: esempio giocattolo; ν_s = μ ε N_s, ν_b = k_b N_b, con N_s = 100, N_b = 2000 costanti; μ = 0 solo fondo, μ = 1 segnale nominale; k_b libero (nominale 1); pendenza λ; RooAddPdf con due yield come nel Lab 1.*
+*IT: esempio giocattolo; ν_s = μ ε N_s, ν_b = κ_b N_b, con N_s = 100, N_b = 2000 costanti; μ = 0 solo fondo, μ = 1 segnale nominale; κ_b libero (nominale 1); pendenza λ; RooAddPdf con due yield come nel Lab 1.*
 
 *(Point at the figure: the background, red dashed, and the peak.)*
 
 **\[DO\] slide 9 — The control region is a second channel**
 
-**SAY:** How do we know k b? From a control region: a region with only background. Its expected count is tau times k b times N b: tau is zero point twenty-five, a quarter of the background of the signal region. This is the on/off problem of Lab 2, with the same tau. \[PAUSE\] Look at the likelihood. The signal region: events with their mass. The control region: one count. **The same k b in both. This is what links them.** \[PAUSE\] **The control region contains data. It is a channel, not a constraint added by hand.** \[PAUSE\] In RooFit, each event gets a label: SR or CR. This label is a RooCategory. RooSimultaneous takes one model for each label, and uses for each event the model of its channel.
+**SAY:** How do we know kappa b? From a control region: a region with only background. Its expected count is tau times kappa b times N b: tau is zero point twenty-five, a quarter of the background of the signal region. This is the on/off problem of Lab 2, with the same tau. \[PAUSE\] Look at the likelihood. The signal region: events with their mass. The control region: one count. **The same kappa b in both. This is what links them.** \[PAUSE\] **The control region contains data. It is a channel, not a constraint added by hand.** \[PAUSE\] In RooFit, each event gets a label: SR or CR. This label is a RooCategory. RooSimultaneous takes one model for each label, and uses for each event the model of its channel.
 
-*IT: CR = on/off del Lab 2; contiene dati: è un canale, non un vincolo aggiunto a mano; stesso k_b; RooCategory + RooSimultaneous.*
+*IT: CR = on/off del Lab 2; contiene dati: è un canale, non un vincolo aggiunto a mano; stesso κ_b; RooCategory + RooSimultaneous.*
 
-**Ask the class:** Why not a Gaussian constraint on k b? **Expected:** because we have the data of the control region: we use the measurement, not its summary.
+**Ask the class:** Why not a Gaussian constraint on kappa b? **Expected:** because we have the data of the control region: we use the measurement, not its summary.
 
 **\[DO\] slide 10 — Constraints: as in Lab 3**
 
@@ -111,7 +111,7 @@
 
 **\[DO\]** Open `exercise.ipynb`. Run the setup cell, A.1, and the solution of A.2 from your copy, or skip A.2 on the screen. Open A.3. Write the two lines on the screen. Students may follow, but it is not required.
 
-**SAY:** Look at A.1: the observable m, mu, k b, epsilon, the slope. The ranges are for the minimiser. \[PAUSE\] A.2 is your work: the signal region, as in Lab 1. \[PAUSE\] Now the control region, A.3. A flat pdf: no shape information, only the count matters. **The yield: TAU, times N B, times k b. The same k b as in the signal region.** The constant goes into the formula string with an f-string. \[PAUSE\] Then a RooAddPdf with one pdf and one yield. It is extended. There is also RooExtendPdf, which does the same for one component; we do not need it.
+**SAY:** Look at A.1: the observable m, mu, kappa b, epsilon, the slope. The ranges are for the minimiser. \[PAUSE\] A.2 is your work: the signal region, as in Lab 1. \[PAUSE\] Now the control region, A.3. A flat pdf: no shape information, only the count matters. **The yield: TAU, times N B, times kappa b. The same kappa b as in the signal region.** The constant goes into the formula string with an f-string. \[PAUSE\] Then a RooAddPdf with one pdf and one yield. It is extended. There is also RooExtendPdf, which does the same for one component; we do not need it.
 
 *IT: scrivi dal vivo `ncr = RooFormulaVar("ncr", f"{TAU * N_B}*@0", RooArgList(kb))` e `model_cr = RooAddPdf("model_cr", "model_cr", RooArgList(flat), RooArgList(ncr))`. Stesso kb = legame fra i canali.*
 
@@ -132,7 +132,7 @@
 - A.2: the names of the RooFit objects must be `nsig`, `sig`, `bkg`... later cells use them (`Components("bkg")`).
 - A.4: `RooGaussian(name, title, x, mean, sigma)`: x is the global observable, the mean is the parameter. (The Gaussian is symmetric: swapped arguments give the same number, but not the same meaning.)
 - A.5: first `model_sr_c` = SR model times the two constraints, then `pdf.addPdf(model_sr_c, "SR")` and `pdf.addPdf(model_cr, "CR")`: the label must be the one of the category. Why the constraints in one channel only? (In both, they would be counted twice.)
-- A.6: does the fit converge? Is the error on k b small? Why? (The CR has 500 events: $\sigma_{k_b}\approx0.02$.) Seed 12345 gives $\hat\mu=0.63\pm0.23$; other seeds 1.00, 1.05.
+- A.6: does the fit converge? Is the error on kappa b small? Why? (The CR has 500 events: $\sigma_{\kappa_b}\approx0.02$.) Seed 12345 gives $\hat\mu=0.63\pm0.23$; other seeds 1.00, 1.05.
 - A.7: why is the category an observable? (Each event carries its channel; RooStats needs it to generate toys.)
 
 **If they are late (after 25 min):** give the solution of A.2 on the screen. It is Lab 1.
@@ -143,7 +143,7 @@
 
 **SAY:** Most of you have a fit. Let's read it together. \[PAUSE\] Mu hat: compatible with one, within its error. It is one toy: it fluctuates. \[PAUSE\] K b: a small error, two percent. The control region measures it. \[PAUSE\] **Epsilon: one, plus or minus zero point one. Exactly the constraint. Why? The data see only mu times epsilon. The fit cannot separate them: epsilon stays where the constraint puts it, and its ten percent goes into the error on mu.** \[PAUSE\] Lambda is the opposite: two thousand events measure the slope better than the external result. \[PAUSE\] For a constrained parameter, look at the pull: theta hat minus a, over sigma. Much larger than one: the data and the external result disagree.
 
-*IT: μ̂ compatibile con 1 (un toy fluttua); k_b errore piccolo grazie alla CR; ε̂ = vincolo perché i dati vedono solo μ·ε, il suo 10 % finisce nell'errore su μ; λ misurato dai dati meglio del vincolo; pull (θ̂−a)/σ.*
+*IT: μ̂ compatibile con 1 (un toy fluttua); κ_b errore piccolo grazie alla CR; ε̂ = vincolo perché i dati vedono solo μ·ε, il suo 10 % finisce nell'errore su μ; λ misurato dai dati meglio del vincolo; pull (θ̂−a)/σ.*
 
 ---
 
@@ -224,7 +224,7 @@
 
 **\[DO\] slide 24 — The modifiers of our model**
 
-**SAY:** The factors of our model. Phi, NormFactor: mu on the signal, k b on the background. Eta, OverallSys: the efficiency, called eff. Sigma, HistoSys: the slope, called shape. Gamma, StatError: not today, it is optional. \[PAUSE\] **The same name in two channels is the same parameter: k b in the signal region and in the control region. This is the control region in HistFactory.** The control region is one bin. And the constraints are built by HistFactory: alpha eff and alpha shape. \[PAUSE\] What alpha is: next slide.
+**SAY:** The factors of our model. Phi, NormFactor: mu on the signal, kappa b on the background. Eta, OverallSys: the efficiency, called eff. Sigma, HistoSys: the slope, called shape. Gamma, StatError: not today, it is optional. \[PAUSE\] **The same name in two channels is the same parameter: kappa b in the signal region and in the control region. This is the control region in HistFactory.** The control region is one bin. And the constraints are built by HistFactory: alpha eff and alpha shape. \[PAUSE\] What alpha is: next slide.
 
 *IT: φ = NormFactor (mu, kb), η = OverallSys (eff), σ = HistoSys (shape), γ = StatError (opzionale); stesso nome = stesso parametro = CR; CR a un bin; vincoli costruiti da HistFactory.*
 
@@ -246,7 +246,7 @@
 
 **\[DO\]** In your copy, run Parts A and B (or load the solution up to C.1). Run C.1 and the template plot. Open C.3. Write the `NormFactor` of the signal and the `OverallSys`.
 
-**SAY:** Here are the templates: blue the nominal, red the up and the down. Look at the ratio below: the up template has fewer events at low mass and more at high mass. \[PAUSE\] Now HistFactory, C.3. A Measurement, a Channel for the signal region, a Sample for the signal with its histogram. **First line: a NormFactor called mu, nominal one, from zero to five. Second line: an OverallSys called eff, zero point nine and one point one: the factors at alpha minus one and plus one.** \[PAUSE\] The other three lines are yours: k b on the background, in both channels, and the HistoSys.
+**SAY:** Here are the templates: blue the nominal, red the up and the down. Look at the ratio below: the up template has fewer events at low mass and more at high mass. \[PAUSE\] Now HistFactory, C.3. A Measurement, a Channel for the signal region, a Sample for the signal with its histogram. **First line: a NormFactor called mu, nominal one, from zero to five. Second line: an OverallSys called eff, zero point nine and one point one: the factors at alpha minus one and plus one.** \[PAUSE\] The other three lines are yours: kappa b on the background, in both channels, and the HistoSys.
 
 *IT: scrivi dal vivo `s_sig.AddNormFactor("mu", 1, 0, 5)` e `s_sig.AddOverallSys("eff", 0.90, 1.10)`; gli altri tre modifier li fanno loro.*
 
@@ -286,7 +286,7 @@
 
 *IT: conversione ε, λ → α (con errori); tabella e plot; calcolatori sul modello HistFactory; stessa verosimiglianza? perché non identici?*
 
-**Expected (ROOT 6.40, seed 12345):** $\hat\mu$ 0.629 ± 0.231 (analytic) against 0.634 ± 0.232 (HistFactory); $\hat k_b$ 0.986 ± 0.022 in both; $\hat\alpha_{\rm shape}$ 0.225 against 0.226; interval [0.40, 0.87] against [0.41, 0.88]; $Z_0$ 2.92 against 2.96; limit 1.04 against 1.06, expected 0.44 in both. Differences of a few hundredths, also in $\hat\mu$ with other seeds.
+**Expected (ROOT 6.40, seed 12345):** $\hat\mu$ 0.629 ± 0.231 (analytic) against 0.634 ± 0.232 (HistFactory); $\hat\kappa_b$ 0.986 ± 0.022 in both; $\hat\alpha_{\rm shape}$ 0.225 against 0.226; interval [0.40, 0.87] against [0.41, 0.88]; $Z_0$ 2.92 against 2.96; limit 1.04 against 1.06, expected 0.44 in both. Differences of a few hundredths, also in $\hat\mu$ with other seeds.
 
 **While walking around:**
 

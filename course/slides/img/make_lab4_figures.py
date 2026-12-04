@@ -13,7 +13,7 @@ keep = []
 # ---------- the model of the exercise: SR (signal + background) and CR (background count), physical nuisance parameters
 m = ROOT.RooRealVar("m", "m [GeV]", 100.0, 160.0); m.setBins(30)
 mu    = ROOT.RooRealVar("mu", "#mu", 1.0, 0.0, 5.0)
-kb    = ROOT.RooRealVar("kb", "k_{b}", 1.0, 0.1, 3.0)
+kb    = ROOT.RooRealVar("kb", "#kappa_{b}", 1.0, 0.1, 3.0)
 eps   = ROOT.RooRealVar("eps", "#epsilon", 1.0, 0.5, 1.5)
 slope = ROOT.RooRealVar("slope", "#lambda", -0.030, -0.06, 0.0)
 mean  = ROOT.RooRealVar("mean", "mean", 125.0)

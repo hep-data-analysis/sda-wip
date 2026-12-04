@@ -97,11 +97,11 @@ $$L(\mu,\vec\theta)=\underbrace{\text{Pois}\big(n\,|\,\nu(\mu,\vec\theta)\big)\p
 A **toy example**, Higgs-like: a peak over a falling background. $m\in[100,160]$ GeV.
 Signal: Gaussian at 125 GeV, width 3 GeV; background: exponential, slope $\lambda$.
 
-$$\nu_s=\mu\,\epsilon\,N_s,\qquad \nu_b=k_b\,N_b,\qquad \nu f(m)=\nu_s f_s(m)+\nu_b f_b(m\,|\,\lambda)$$
+$$\nu_s=\mu\,\epsilon\,N_s,\qquad \nu_b=\kappa_b\,N_b,\qquad \nu f(m)=\nu_s f_s(m)+\nu_b f_b(m\,|\,\lambda)$$
 
 - $N_s=100$, $N_b=2000$: **nominal** signal and background yields in the SR (constants)
 - $\mu$: signal strength, the **parameter of interest**: $\mu=0$ background only, $\mu=1$ nominal signal
-- $k_b$: background normalisation, **free** nuisance parameter (nominal 1), fixed by the data
+- $\kappa_b$: background normalisation, **free** nuisance parameter (nominal 1), fixed by the data
 - $\epsilon$: signal efficiency (nominal 1); $\lambda$: background slope (nominal $-0.030$ GeV$^{-1}$)
 - `RooAddPdf`, one yield per component: extended model (Lab 1)
 
@@ -111,12 +111,12 @@ $$\nu_s=\mu\,\epsilon\,N_s,\qquad \nu_b=k_b\,N_b,\qquad \nu f(m)=\nu_s f_s(m)+\n
 
 # The control region is a second channel
 
-$k_b$ is measured in a **control region** (CR): background only, $\nu_{\rm CR}=\tau\,k_b N_b$, with $\tau=0.25$ (CR/SR background ratio). It is the on/off problem of Lab 2:
+$\kappa_b$ is measured in a **control region** (CR): background only, $\nu_{\rm CR}=\tau\,\kappa_b N_b$, with $\tau=0.25$ (CR/SR background ratio). It is the on/off problem of Lab 2:
 
 $$L=\underbrace{\text{Pois}(n_{\rm SR}\,|\,\nu_s+\nu_b)\prod_i f(m_i)}_{\text{SR: events with their mass}}\;\times\;\underbrace{\text{Pois}(n_{\rm CR}\,|\,\tau\,\nu_b)}_{\text{CR: one count}}\;\times\;\text{constraints}$$
 
 - The CR contains **data**: it is a channel, not a constraint added by hand
-- The **same** $k_b$ in both channels links them
+- The **same** $\kappa_b$ in both channels links them
 - In RooFit: a `RooCategory` labels each event (SR or CR), and `RooSimultaneous` uses the model of its channel
 
 ```
@@ -137,7 +137,7 @@ $$c_\epsilon=\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon),\quad a_\epsi
 | Parameter | Role | In the likelihood |
 |---|---|---|
 | $\mu$ | parameter of interest | free |
-| $k_b$ | nuisance | free, measured by the CR |
+| $\kappa_b$ | nuisance | free, measured by the CR |
 | $\epsilon$ | nuisance (rate of the signal) | constrained by $c_\epsilon$ |
 | $\lambda$ | nuisance (**shape** of the background) | constrained by $c_\lambda$ |
 
@@ -153,7 +153,7 @@ As in Lab 3 (Exercise B): the model does not change, `ModelConfig` tells RooStat
 |---|---|---|
 | SR × constraints, and CR | `pdf` (`RooSimultaneous`) | `SetPdf` |
 | $\mu$ | `mu` | `SetParametersOfInterest` |
-| $k_b$, $\epsilon$, $\lambda$ | `kb`, `eps`, `slope` | `SetNuisanceParameters` |
+| $\kappa_b$, $\epsilon$, $\lambda$ | `kb`, `eps`, `slope` | `SetNuisanceParameters` |
 | $m$ and the channel (SR or CR) | `m`, `chan` | `SetObservables` |
 | $a_\epsilon$, $a_\lambda$ | `glob_eps`, `glob_slope` | `SetGlobalObservables` |
 | $N_s$, $N_b$, $\tau$, $\sigma_\epsilon$, $\sigma_\lambda$, mass and width of the peak | constants | none |
@@ -179,12 +179,12 @@ Every step ends with `PASS` checks.
 
 # After the fit: what to look at
 
-Cell A.6 prints $\hat\mu$, $\hat k_b$, $\hat\epsilon$, $\hat\lambda$ with their errors, and plots the SR.
+Cell A.6 prints $\hat\mu$, $\hat\kappa_b$, $\hat\epsilon$, $\hat\lambda$ with their errors, and plots the SR.
 
 | | Look at | Why |
 |---|---|---|
 | $\hat\mu$ | compatible with 1, the value used to generate | one toy: it fluctuates within its error |
-| $\hat k_b$ | small error, about 0.02 | measured by the CR (500 events) |
+| $\hat\kappa_b$ | small error, about 0.02 | measured by the CR (500 events) |
 | $\hat\epsilon$ | $1.00\pm0.10$: the constraint itself | the data see only the product $\mu\epsilon$ |
 | $\hat\lambda$ | error about 0.001, smaller than $\sigma_\lambda=0.005$ | the 2000 SR events measure the slope better than the external result |
 | plot | the curve follows the peak and the background | |
@@ -199,7 +199,7 @@ Cell A.6 prints $\hat\mu$, $\hat k_b$, $\hat\epsilon$, $\hat\lambda$ with their 
 
 **Statistics**
 - A shape model says **how many** events and **where**: extended likelihood, one yield per component
-- A control region is a **channel with data**; a shared parameter ($k_b$) carries its information to the signal region
+- A control region is a **channel with data**; a shared parameter ($\kappa_b$) carries its information to the signal region
 - A nuisance parameter can change a **shape** ($\lambda$): it is constrained in the same way as a rate
 
 **RooFit**

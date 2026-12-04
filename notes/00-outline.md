@@ -80,4 +80,24 @@ Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $\kap
 - Source: Markdown, `$...$` and `$$...$$` as in Marp. PDF via Pandoc (LaTeX template), built by a GitHub Action.
 - Signal mean and width: parameters or constants, decided unit by unit as the context requires.
 - Background normalisation: $\kappa_b$ (Greek, as a parameter); code name `kb` unchanged.
+- $\tau$ (CR/SR ratio): constant, Greek as in the literature on the on/off problem; one line in the notes where it first appears.
+- Each unit ends with its references.
 - Code snippets also collected in `notes/snippets/*.py`, checked by the instructor in the Codespace.
+
+## References by unit
+
+To be verified before use. G = general, cited in every unit where relevant.
+
+- G: PDG, *Review of Particle Physics*, chapter 40, *Statistics* (2026 edition).
+- G: G. Cowan, *Statistical Data Analysis*, Oxford University Press (1998).
+- G: K. Cranmer, *Practical Statistics for the LHC*, arXiv:1503.07622.
+- 1–2: F. James, *Statistical Methods in Experimental Physics*, 2nd ed., World Scientific (2006). W. Verkerke, D. Kirkby, *The RooFit toolkit for data modeling*, arXiv:physics/0306116.
+- 3: R. Barlow, *Extended maximum likelihood*, NIM A 297 (1990) 496.
+- 4–5: F. James, M. Roos, *MINUIT*, CPC 10 (1975) 343.
+- 6: L. Demortier, L. Lyons, *Everything you always wanted to know about pulls*, CDF note 5776 (2002).
+- 7: R. D. Cousins, J. T. Linnemann, J. Tucker, NIM A 595 (2008) 480. T.-P. Li, Y.-Q. Ma, ApJ 272 (1983) 317.
+- 8–9: L. Moneta et al., *The RooStats project*, arXiv:1009.1003.
+- 10: G. Cowan, K. Cranmer, E. Gross, O. Vitells, *Asymptotic formulae for likelihood-based tests of new physics*, arXiv:1007.1727.
+- 11: T. Junk, NIM A 434 (1999) 435. A. L. Read, J. Phys. G 28 (2002) 2693.
+- 13: J. S. Conway, arXiv:1103.0354.
+- 14: K. Cranmer et al., *HistFactory*, CERN-OPEN-2012-016. R. Barlow, C. Beeston, CPC 77 (1993) 219.

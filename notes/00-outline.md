@@ -78,9 +78,9 @@ Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $k_b$
 - Units by concept, not by lab day. Mapping to talks and hands-on, and the 4×4 h against 5×3 h layout: later.
 - Notes first, slides later. Figures generated once by a script, shared by notes and slides.
 - Source: Markdown, `$...$` and `$$...$$` as in Marp. PDF via Pandoc (LaTeX template), built by a GitHub Action.
+- Signal mean and width: parameters or constants, decided unit by unit as the context requires.
 - Code snippets also collected in `notes/snippets/*.py`, checked by the instructor in the Codespace.
 
 ## Open points
 
-- Unit 1: whether the signal mean and width are parameters or fixed constants at the start.
 - $k_b$: a parameter written with a Roman letter, against the notation rule; keep (as in the current course) or rename.

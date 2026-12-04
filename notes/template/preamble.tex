@@ -1,0 +1,16 @@
+% LaTeX preamble of the lecture notes, included by Pandoc (--include-in-header).
+
+% Long code lines wrap instead of leaving the page.
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+
+% Boxes produced by the filter boxes.lua from fenced divs ::: {.roofit} etc.
+\usepackage[most]{tcolorbox}
+\newtcolorbox{roofitbox}{breakable, colback=blue!3, colframe=blue!50!black,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={In RooFit}}
+\newtcolorbox{histfactorybox}{breakable, colback=orange!4, colframe=orange!60!black,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={In HistFactory}}
+\newtcolorbox{notebox}{breakable, colback=gray!5, colframe=gray!60,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={Note}}
+\newtcolorbox{exercisebox}{breakable, colback=green!3, colframe=green!40!black,
+  boxrule=0.5pt, arc=1pt, fonttitle=\bfseries\sffamily, title={Exercises}}

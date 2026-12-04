@@ -1,0 +1,21 @@
+title: "Statistical Data Analysis for Nuclear and Subnuclear Physics"
+subtitle: "Lecture notes of the lab module: statistical models with RooFit, RooStats and HistFactory"
+author: "G. Sirri"
+date: "Draft, 2027 edition"
+lang: en-GB
+
+documentclass: article
+classoption: [a4paper, 11pt]
+geometry: [margin=2.5cm]
+mainfont: "DejaVu Serif"
+sansfont: "DejaVu Sans"
+monofont: "DejaVu Sans Mono"
+monofontoptions: [Scale=0.85]
+linestretch: 1.1
+
+toc: true
+toc-depth: 2
+numbersections: true
+colorlinks: true
+linkcolor: "blue"
+urlcolor: "blue"

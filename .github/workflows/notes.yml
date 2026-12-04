@@ -1,0 +1,30 @@
+name: notes
+
+# Build the PDF of the lecture notes and attach it to the run (Actions -> run -> Artifacts).
+
+on:
+  push:
+    paths:
+      - "notes/**"
+      - ".github/workflows/notes.yml"
+  workflow_dispatch:
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pandoc and LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-dejavu make
+
+      - name: Build
+        run: make -C notes pdf
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes-pdf
+          path: notes/build/notes.pdf

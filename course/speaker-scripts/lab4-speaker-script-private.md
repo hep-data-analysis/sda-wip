@@ -220,9 +220,9 @@
 
 **\[DO\] slide 23 — From physical to standardised nuisance parameters**
 
-**SAY:** In Part A we used the physical parameters: epsilon, with its Gaussian of width zero point one. \[PAUSE\] Now we change the coordinate. Epsilon equals one, times one plus ten percent of alpha. The slope: lambda zero plus sigma lambda times alpha. Multiplicative for a rate, additive for a slope. \[PAUSE\] Then the Gaussian of each alpha has mean zero and width one. **Same physics, same likelihood: only the coordinate changes.** \[PAUSE\] Why? Every nuisance parameter looks the same: nominal zero, width one. Alpha equal to plus or minus one is one sigma. **And this is where HistFactory wants the up and down templates: at alpha plus and minus one.** You saw standard normal thetas in Lab 3, Exercise C.
+**SAY:** In Part A we used the physical parameters: epsilon, with its Gaussian of width zero point one. \[PAUSE\] Now we change the coordinate. Epsilon equals one, times one plus ten percent of alpha. The slope: lambda zero plus sigma lambda times alpha. Multiplicative for a rate, additive for a slope. \[PAUSE\] Then the Gaussian of each alpha has mean zero and width one. **Same physics, same likelihood: only the coordinate changes.** \[PAUSE\] Why? Every nuisance parameter looks the same: nominal zero, width one. Alpha equal to plus or minus one is one sigma. **And this is where HistFactory wants the up and down templates: at alpha plus and minus one.** \[PAUSE\] **Going back is the inverse: alpha is epsilon minus one, over sigma. You need it in C.4, to compare with Part A. And it is the pull we saw after the fit: epsilon hat equal to one, plus or minus zero point one, is alpha hat equal to zero, plus or minus one.** \[PAUSE\] You saw standard normal thetas in Lab 3, Exercise C.
 
-*IT: cambio di coordinata ε → α_eff (moltiplicativo), λ → α_shape (additivo); vincolo Gauss(0|α,1); stessa fisica; i template up/down si fanno ad α = ±1; θ standard già visti nel Lab 3 (C).*
+*IT: cambio di coordinata ε → α_eff (moltiplicativo), λ → α_shape (additivo); vincolo Gauss(0|α,1); stessa fisica; i template up/down si fanno ad α = ±1; inversa α = (ε − ε0)/σ per la C.4, è il pull; θ standard già visti nel Lab 3 (C).*
 
 **\[DO\] slide 24 — Standardisation is not diagonalisation (optional: can be skipped)**
 

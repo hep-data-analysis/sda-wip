@@ -318,19 +318,22 @@ Today the histograms (**templates**) are extracted from the analytic model: an i
 
 ---
 
+<!-- _class: tight -->
+
 # From physical to standardised nuisance parameters
 
-In Part A: $\epsilon$ with $\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon)$. Change the coordinate:
+In Part A: $\epsilon$ with $\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon)$. Change the coordinate around the nominal values $\epsilon_0=1$, $\lambda_0=-0.030$ (the values of $a_\epsilon$, $a_\lambda$):
 
 $$\epsilon=\epsilon_0\,(1+\delta_\epsilon\,\alpha_{\rm eff}),\quad \delta_\epsilon=\frac{\sigma_\epsilon}{\epsilon_0}\qquad\qquad \lambda=\lambda_0+\sigma_\lambda\,\alpha_{\rm shape}$$
 
-multiplicative for a rate, additive for the slope. Then each constraint becomes $\text{Gauss}(0\,|\,\alpha,1)$.
+$$\alpha_{\rm eff}=\frac{\epsilon/\epsilon_0-1}{\delta_\epsilon}=\frac{\epsilon-\epsilon_0}{\sigma_\epsilon}\qquad\qquad \alpha_{\rm shape}=\frac{\lambda-\lambda_0}{\sigma_\lambda}$$
 
-- Same physics, same likelihood: only the parameter changes
-- Every nuisance parameter has nominal value 0 and width 1: $\alpha=\pm1$ is a one-sigma variation
-- This is the convention of HistFactory: **up/down templates are made at $\alpha=\pm1$**
+Multiplicative for a rate, additive for the slope. Each constraint becomes $\text{Gauss}(0\,|\,\alpha,1)$.
+
+- A **change of parameterisation**, not a new uncertainty model: same physics, same likelihood
+- Every nuisance parameter has nominal value 0 and width 1: $\alpha=\pm1$ is a one-sigma variation, where HistFactory makes the **up/down templates**
+- The inverse converts $\hat\epsilon$, $\hat\lambda$ of Part A into $\hat\alpha$ (C.4); errors are divided by $\sigma$. $\hat\alpha$ is the pull of Part A
 - You saw standard-normal $\theta_k$ in Lab 3 (Exercise C)
-
 ---
 
 <!-- _header: "Statistical Data Analysis — Lab 4 · optional: can be skipped" -->

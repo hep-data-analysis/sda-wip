@@ -17,5 +17,6 @@ toc: true
 toc-depth: 2
 numbersections: true
 colorlinks: true
-linkcolor: "blue"
-urlcolor: "blue"
+linkcolor: "black"
+urlcolor: "black!70"
+toccolor: "black"

@@ -2,6 +2,7 @@
 --   ::: {.roofit}       -> roofitbox
 --   ::: {.histfactory}  -> histfactorybox
 --   ::: {.note}         -> notebox
+--   ::: {.tips}         -> tipsbox
 --   ::: {.exercise}     -> exercisebox
 -- Other output formats keep the div unchanged.
 
@@ -9,6 +10,7 @@ local boxes = {
   roofit = "roofitbox",
   histfactory = "histfactorybox",
   note = "notebox",
+  tips = "tipsbox",
   exercise = "exercisebox",
 }
 

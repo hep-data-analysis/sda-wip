@@ -112,6 +112,14 @@ res_b = model.fitTo(hist, Save=True, PrintLevel=-1, IntegrateBins=1e-3)
 The value of $-\ln L$ at the minimum has no absolute meaning: it changes with the units of $x$ and with the number of events. Only differences of $-\ln L$ between two values of the parameters carry information (units 4, 5 and 10).
 :::
 
+::: {.tips}
+- **Two kinds of data.** `RooDataSet`: a table of events (from a `TTree`, a text file, numpy), unbinned. `RooDataHist`: a histogram (from a `TH1`), binned. The same `fitTo` works with both.
+- **Weighted data.** Both can carry weights (bin contents of a histogram, event weights of a simulation). With event weights, the default errors are wrong: use `SumW2Error=True` or `AsymptoticError=True` in `fitTo`.
+- **Check the fit.** `Save=True`, then `res.status() == 0` and `res.covQual() == 3`. A converged fit is not a good fit, but a fit that did not converge is never good.
+- **Start values.** Close to the expected result. A start value far away can end in a different minimum.
+- **Binning of the plot.** `Bins=` in `frame` changes only the picture, not an unbinned fit.
+:::
+
 ## Exercises
 
 ::: {.exercise}

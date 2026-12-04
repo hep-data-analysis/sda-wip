@@ -87,6 +87,13 @@ where $p_{s,j}$ and $p_{b,j}$ are the fractions of signal and background in bin 
 A yield can be negative in the formula, not in the data: $\nu_s + \nu_b$ and each $\nu_j$ must stay positive. A limit $\mu \ge 0$ avoids the problem, but puts a boundary at the place where a search without signal has its estimate. Units 6 and 10 come back to this.
 :::
 
+::: {.tips}
+- **Extended without asking.** A `RooAddPdf` with as many yields as pdfs is extended: `fitTo` adds the Poisson term. `Extended=True` makes it explicit.
+- **Yields as formulas.** Constants in the formula string with an f-string, parameters as `@0, @1`: `f"{N_S}*@0*@1"`. Few named constants (`N_S`, `N_B`), not numbers spread in the code.
+- **Expected and observed.** `model.expectedEvents(ROOT.RooArgSet(x))` is $\nu_s + \nu_b$; `data.numEntries()` is $n$.
+- **Generate as nature does.** `generate(..., Extended(True))` draws $n$ from a Poisson distribution. A fixed number of events removes the fluctuation of $n$ from the toys.
+:::
+
 ## Exercises
 
 ::: {.exercise}

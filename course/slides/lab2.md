@@ -167,6 +167,7 @@ When a fit fails, follow this checklist in order:
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, MINUIT](../../docs/cheatsheet.md#minuit-step-by-step)" -->
 # Exercise A (≈ 45 min)
 
 Same data and model as Lab 1, Exercise C (LHCb, signal + background).
@@ -257,6 +258,7 @@ This is the model behind “background $3.8\pm0.6$”. Constraint terms in Lab 3
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, profile likelihood](../../docs/cheatsheet.md#profile-likelihood)" -->
 # Exercise B (≈ 45 min)
 
 Counting experiment: $n_{\rm on}=17$, $n_{\rm off}=40$, $\tau=10.53$ (top-quark case).
@@ -362,6 +364,7 @@ The formulas look alike, but they answer different questions:
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, toy study](../../docs/cheatsheet.md#toy-study-roomcstudy)" -->
 # Exercise C (≈ 25 min)
 
 **Model:** LHCb signal + background, extended.

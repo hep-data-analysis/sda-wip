@@ -164,6 +164,7 @@ As in Lab 3 (Exercise B): the model does not change, `ModelConfig` tells RooStat
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, simultaneous fit](../../docs/cheatsheet.md#simultaneous-fit-channels)" -->
 # Hands-on A (35 min)
 
 Notebook: [`course/lab4/exercise.ipynb`](../lab4/exercise.ipynb), **Part A** (one notebook for the whole lab: Parts A, B, C)
@@ -254,6 +255,7 @@ $$p_{s+b}=P(q_\mu\ge q_{\rm obs}\,|\,\mu),\qquad \text{CL}_b=P(q_\mu\ge q_{\rm o
 
 <!-- _class: tight -->
 
+<!-- _footer: "Commands: [cheat sheet, RooStats](../../docs/cheatsheet.md#workspace-and-modelconfig)" -->
 # Hands-on B (15 min)
 
 Notebook, **Part B**: one cell, already written. Run it (about a minute), read the results and answer:
@@ -386,6 +388,7 @@ In Part A the slope varies **continuously**: $f_b(m\,|\,\lambda)\propto e^{\lamb
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, HistFactory](../../docs/cheatsheet.md#structure)" -->
 # Hands-on C (30 + 25 min)
 
 Notebook, **Part C**

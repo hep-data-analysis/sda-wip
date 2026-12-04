@@ -129,6 +129,7 @@ $$L(\mu,\vec\theta)=\underbrace{\text{Pois}\big(n\,|\,\nu(\mu,\vec\theta)\big)\p
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, constraints](../../docs/cheatsheet.md#constraints-and-global-observables)" -->
 # Exercise A (≈ 40 min)
 
 Top-quark case: $n_{\rm on}=17$, $n_{\rm off}=40$, $\tau=10.53$, i.e. “background $3.8\pm0.6$”.
@@ -252,6 +253,7 @@ $$Z_A=\sqrt{2\Big[(s+b)\ln\Big(1+\frac{s}{b}\Big)-s\Big]}\;\xrightarrow{s\ll b}\
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, RooStats](../../docs/cheatsheet.md#workspace-and-modelconfig)" -->
 # Exercise B (≈ 40 min)
 
 Same top-quark model, now in a **workspace** with a `ModelConfig`.
@@ -352,6 +354,7 @@ $$\Sigma_b(\rho) = \begin{pmatrix} \sigma_e^2 & \rho\,\sigma_e\sigma_\mu \\ \rho
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, RooStats](../../docs/cheatsheet.md#workspace-and-modelconfig)" -->
 # Exercise C ($\approx 40$ min)
 
 1. **Diagonalise $\Sigma_b(\rho)$:** build the $2\times 2$ covariance matrix and compute $A = U\sqrt{\Lambda}$ for $\rho = 0$ (rank 2) and $\rho = 1$ (rank 1)

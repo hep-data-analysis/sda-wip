@@ -23,6 +23,7 @@ The `third_party/root-cpp-course-roofit` files are copied from
 ## Getting started
 
 - Start here: [`course/README.md`](course/README.md)
+- Commands of RooFit, RooStats and HistFactory: [`docs/cheatsheet.md`](docs/cheatsheet.md)
 - Use-cases: [`gallery/README.md`](gallery/README.md)
 - Previous edition (2025): [`sda2025/`](https://github.com/gabriele-sirri/sda2025)
 

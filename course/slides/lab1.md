@@ -202,6 +202,7 @@ frame.Draw()
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet](../../docs/cheatsheet.md)" -->
 # Exercise A (≈ 50 min)
 
 **A1.** Gaussian, mean = 0, $\sigma$ = 1. Plot the pdf. Change $\sigma$ to 3.
@@ -273,6 +274,7 @@ $$-\ln L = \sum_j \big[\nu_j(\theta) - n_j \ln \nu_j(\theta)\big]$$
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet](../../docs/cheatsheet.md)" -->
 # Exercise B (≈ 55 min)
 
 **B1. LHCb $B^0_s$ mass** — file [`gallery/data/lhcb-b0_invariant_mass.root`](../../gallery/data/lhcb-b0_invariant_mass.root).
@@ -384,6 +386,7 @@ h  = df.Histo1D(("h", ";m;events", 100, 100, 150), "m")
 
 ---
 
+<!-- _footer: "Commands: [cheat sheet, sum of components](../../docs/cheatsheet.md#sum-of-components-rooaddpdf)" -->
 # Exercise C (≈ 35 min)
 
 **C1. Extended fit, signal + background** — [`gallery/data/lhcb-b0_rarest_decay.dat`](../../gallery/data/lhcb-b0_rarest_decay.dat)

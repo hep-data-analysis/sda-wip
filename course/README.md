@@ -15,6 +15,7 @@ Four labs of four hours (9:00–13:00), two weeks apart. Tools: **ROOT, RooFit, 
 2. **No working ROOT?** Use **GitHub Codespaces** in a browser on a lab computer (free GitHub account needed; badge in the root README).
 3. Run `python course/tools/check_setup.py`: every line must say PASS. Do it before Lab 1.
 4. Open `course/lab1/ex_A.ipynb`.
+5. Keep [`docs/cheatsheet.md`](../docs/cheatsheet.md) open while you work: the commands of RooFit, RooStats and HistFactory, one task per section.
 
 In Codespaces your files stay in your codespace. To submit, download the notebook and upload it on Virtuale. Stop the codespace when you finish. Free quota: 60 hours per month on a 2-core codespace. Closing the browser does **not** stop it: it keeps running (and consuming quota) until the idle timeout, 30 minutes by default.
 

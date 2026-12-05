@@ -4,7 +4,7 @@
 
 The notes follow one statistical model from the first unit to the last. The model is a toy example of a search for a narrow resonance, similar to a Higgs boson search: for each selected event we measure an invariant mass, the observable $x$, in the window $100 < x < 160$ GeV. Signal events give a narrow peak at 125 GeV; background events give a smooth, falling distribution.
 
-In this unit the model has two ingredients, the **shape** of the signal and the shape of the background, and one way to combine them. The number of events, the control region, the systematic uncertainties and HistFactory come in later units.
+In this unit the model has two ingredients, the **shape** of the signal and the shape of the background, and one way to combine them. The number of events, the control region and the systematic uncertainties come in later units.
 
 <!-- FIGURE: img/unit01_model.png -->
 

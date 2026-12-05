@@ -29,7 +29,7 @@ A likelihood written in this form can be saved, shared and combined.
 
 - The workspace can be serialised to **HS3**, a JSON standard for statistical models (HEP Statistics Serialization Standard), readable by other tools.
 - The large LHC collaborations publish likelihoods (for example on HEPData) so that others can reuse them; combinations of experiments are made at the level of likelihoods.
-- The statistical frameworks of the LHC experiments (CMS Combine, HistFitter, TRExFitter) build their models on RooFit, RooStats and HistFactory, or produce models that these tools read.
+- The statistical frameworks of the LHC experiments (CMS Combine, HistFitter, TRExFitter) build their models on RooFit and RooStats, or produce models that these tools read.
 
 ::: {.roofit}
 Put the model in a workspace. After `Import`, work with the objects of the workspace.

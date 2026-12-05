@@ -58,9 +58,9 @@ Before looking at the data, or to judge a result, one wants the **expected** sig
 
 $$Z_A = \sqrt{q_{0,A}}$$
 
-is the median expected significance. For a simple counting experiment with $s$ signal over a known background $b$:
+is the median expected significance. For a simple counting experiment with $\nu_s$ signal events over a known background $\nu_b$:
 
-$$Z_A = \sqrt{2\left[(s + b)\ln\!\left(1 + \frac{s}{b}\right) - s\right]} \ \simeq\ \frac{s}{\sqrt b} \quad (s \ll b) .$$
+$$Z_A = \sqrt{2\left[(\nu_s + \nu_b)\ln\!\left(1 + \frac{\nu_s}{\nu_b}\right) - \nu_s\right]} \ \simeq\ \frac{\nu_s}{\sqrt{\nu_b}} \quad (\nu_s \ll \nu_b) .$$
 
 ::: {.roofit}
 The calculators of RooStats take a `ModelConfig` (unit 9).
@@ -116,7 +116,7 @@ asimov = model.generateBinned(ROOT.RooArgSet(x),
 ::: {.exercise}
 1. Compute $Z_0$ with the profile likelihood calculator and with the asymptotic calculator. Compare with $\sqrt{q_0}$ from two fits by hand ($\mu$ free, $\mu = 0$).
 2. Expected significance: build the Asimov dataset at $\mu = 1$, compute $Z_A$, and compare with the observed $Z_0$. Is the observed excess larger or smaller than expected?
-3. Counting approximation: compute $s$ and $b$ in a window of $\pm 2w$ around the peak and evaluate $Z_A$ with the formula. Why is it smaller than the $Z_A$ of the shape fit?
+3. Counting approximation: compute $\nu_s$ and $\nu_b$ in a window of $\pm 2w$ around the peak and evaluate $Z_A$ with the formula. Why is it smaller than the $Z_A$ of the shape fit?
 4. Remove the constraint on $\epsilon$ (fix it at 1). How much does $Z_0$ change?
 5. With $N_s = 20$, generate 1000 toys with $\mu = 0$ and plot $q_0$. Compare with the asymptotic distribution: half at 0, half $\chi^2_1$.
 :::

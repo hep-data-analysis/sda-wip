@@ -1,6 +1,6 @@
 # Lecture notes: outline
 
-Status: draft for the next edition. Not aligned with the current slides and notebooks.
+Status: draft for the next edition, units 1–14 written (December 2026). Not aligned with the current slides and notebooks.
 
 ## Narrative
 
@@ -82,6 +82,9 @@ Unit 14: the same likelihood from `Channel` (SR, CR), `NormFactor` ($\mu$, $\kap
 - Background normalisation: $\kappa_b$ (Greek, as a parameter); code name `kb` unchanged.
 - $\tau$ (CR/SR ratio): constant, Greek as in the literature on the on/off problem; one line in the notes where it first appears.
 - Each unit ends with its references.
+- Observable $x$ (not $m$). Profile likelihood ratio written $t_\mu$, because $\lambda$ is the background slope.
+- Each unit has a Tips box (practical advice for RooFit, RooStats, HistFactory).
+- HistFactory is not named before unit 14.
 - Code snippets also collected in `notes/snippets/*.py`, checked by the instructor in the Codespace.
 
 ## References by unit
